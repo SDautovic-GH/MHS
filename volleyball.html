@@ -1678,6 +1678,19 @@ function reorderRows(container, orderedRows) {
   }
 }
 
+const SORT_TIEBREAKERS = {
+  2: [3, 6],   // K -> K/S, PTS
+  3: [2],      // K/S -> K
+  4: [5, 6],   // SA -> Serv%, PTS
+  5: [4],      // Serv% -> SA
+  6: [5, 4],   // PTS -> Serv%, SA
+  7: [8],      // D -> D/S
+  8: [7],      // D/S -> D
+  9: [1],      // Ast -> SP
+  10: [11],    // R -> R/S
+  11: [10]     // R/S -> R
+};
+
 function applyTableSort(th, direction, announce) {
   const table = document.getElementById('roster-table');
   const tbody = table.tBodies[0];
@@ -1691,13 +1704,22 @@ function applyTableSort(th, direction, announce) {
   const type = th.dataset.type || 'text';
   const factor = direction === 'ascending' ? 1 : -1;
   const idx = th.cellIndex;
+  const tieCols = SORT_TIEBREAKERS[idx] || [];
   const rows = [...tbody.rows];
 
   rows.sort((a, b) => {
     const va = a.cells[idx].dataset.value ?? a.cells[idx].textContent.trim();
     const vb = b.cells[idx].dataset.value ?? b.cells[idx].textContent.trim();
-    if (type === 'number') return factor * (Number(va) - Number(vb));
-    return factor * textCollator.compare(va, vb);
+    let cmp = type === 'number'
+      ? (Number(va) - Number(vb))
+      : textCollator.compare(va, vb);
+    if (cmp !== 0) return factor * cmp;
+    for (const tc of tieCols) {
+      const ta = Number(a.cells[tc].dataset.value ?? 0);
+      const tb = Number(b.cells[tc].dataset.value ?? 0);
+      if (ta !== tb) return factor * (ta - tb);
+    }
+    return 0;
   });
 
   reorderRows(tbody, rows);
