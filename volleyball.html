@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MHS Volleyball">
+  <title>MHS Girls' Volleyball — Performance Dashboard</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <script>
+    (function() {
+      var saved = null;
+      try { saved = localStorage.getItem('mhs_theme_preference'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else {
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-canvas: #070913;
+      --bg-surface: #101528;
+      --bg-surface-elevated: #17203c;
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --brand-red: #b91c1c;
+      --brand-red-soft: rgba(185, 28, 28, 0.18);
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-slate: #64748b;
+
+      --yr-2023: #64748b;
+      --yr-2024: #a78bfa;
+      --yr-2025: #818cf8;
+      --yr-2026: #38bdf8;
+
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius-card: 18px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-pill: rgba(15, 23, 42, 0.05);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-highlight: rgba(15, 23, 42, 0.16);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --brand-red: #991b1b;
+      --brand-red-soft: rgba(153, 27, 27, 0.10);
+      --accent-sky: #0284c7;
+      --accent-indigo: #4f46e5;
+      --accent-violet: #7c3aed;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-slate: #64748b;
+
+      --yr-2023: #94a3b8;
+      --yr-2024: #8b5cf6;
+      --yr-2025: #6366f1;
+      --yr-2026: #0284c7;
+
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.7rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.42rem 0.72rem;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-pill:hover { border-color: var(--border-highlight); }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .brand-titles { min-width: 0; }
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.72rem;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .theme-btn:hover { border-color: var(--border-highlight); }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    /* Season Switcher + Status */
+    .season-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--brand-red);
+      color: #fff;
+    }
+
+    .status-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .record-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--brand-red-soft);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid color-mix(in srgb, var(--brand-red) 40%, transparent);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 1.1rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      margin: 0.15rem 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .delta-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
+    .delta-up { background: rgba(52, 211, 153, 0.16); color: var(--accent-emerald); }
+    .delta-down { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+    .delta-flat { background: var(--bg-pill); color: var(--text-secondary); }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Returning Core vs Departing Seniors Strip */
+    .retention-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .ret-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem;
+    }
+
+    .ret-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .ret-pct { font-weight: 800; color: var(--accent-emerald); }
+
+    .ret-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(248, 113, 113, 0.25);
+      overflow: hidden;
+      margin-bottom: 0.35rem;
+    }
+    .ret-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-sky), var(--accent-emerald));
+    }
+
+    .ret-meta {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* Pill Tabs */
+    .pill-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .pill-tab {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-tab:hover { color: var(--text-primary); border-color: var(--border-highlight); }
+    .pill-tab.active {
+      background: color-mix(in srgb, var(--accent-sky) 16%, transparent);
+      border-color: var(--accent-sky);
+      color: var(--text-primary);
+    }
+
+    /* Multi-Year Grouped Bar Chart */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      display: block;
+    }
+
+    .chart-bar-group { cursor: pointer; }
+    .chart-bar-group:hover .chart-bar-rect { opacity: 0.88; }
+    .chart-axis-text {
+      fill: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chart-val-text {
+      fill: var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .chart-grid-line {
+      stroke: var(--border-subtle);
+      stroke-dasharray: 3 4;
+    }
+
+    /* Skill Leader Cards Grid */
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .leader-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.9rem;
+    }
+
+    .leader-card-title {
+      margin: 0 0 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .leader-unit {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .leader-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .leader-row {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 0.2rem 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      border-radius: 8px;
+    }
+    .leader-row:hover .leader-name { color: var(--accent-sky); }
+
+    .leader-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    .leader-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.12s;
+    }
+
+    .leader-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .leader-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      overflow: hidden;
+    }
+    .leader-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand-red), var(--accent-sky));
+    }
+
+    /* Roster Controls & Sortable Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .search-input {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      min-width: 190px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-sky); }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    table.roster-table {
+      width: 100%;
+      min-inline-size: 760px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.roster-table caption {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface-elevated);
+    }
+
+    table.roster-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.55rem 0.6rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.roster-table thead th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+
+    table.roster-table thead th:has(> button) {
+      padding: 0;
+    }
+
+    .sort-btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 0.55rem 0.6rem;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    table.roster-table thead th:first-child .sort-btn {
+      justify-content: flex-start;
+    }
+
+    .sort-btn:hover { color: var(--text-primary); }
+    .sort-btn:focus-visible {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: -2px;
+    }
+
+    .sort-icon {
+      display: inline-block;
+      width: 0.8em;
+      text-align: center;
+      opacity: 0.35;
+      font-size: 0.75rem;
+    }
+    th[aria-sort="ascending"] .sort-icon::after { content: "▲"; }
+    th[aria-sort="descending"] .sort-icon::after { content: "▼"; }
+    th:not([aria-sort]) .sort-icon::after { content: "⇅"; }
+    th[aria-sort] .sort-btn { color: var(--accent-sky); }
+    th[aria-sort] .sort-icon { opacity: 1; }
+
+    table.roster-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.12s;
+    }
+    table.roster-table tbody tr:last-child { border-bottom: 0; }
+    table.roster-table tbody tr:hover { background: var(--bg-pill); }
+
+    table.roster-table tbody td {
+      padding: 0.58rem 0.6rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.roster-table tbody td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+    }
+    table.roster-table tbody tr:hover td:first-child {
+      background: var(--bg-surface-elevated);
+    }
+
+    .player-trigger {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+      max-width: 230px;
+    }
+    .player-trigger:hover .player-name { color: var(--accent-sky); text-decoration: underline; }
+
+    .jersey-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 0.3rem;
+      border-radius: 7px;
+      background: var(--brand-red-soft);
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .player-meta {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.08rem;
+    }
+
+    .yr-count-pill {
+      padding: 0.05rem 0.35rem;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent-indigo) 18%, transparent);
+      color: var(--accent-indigo);
+      font-weight: 700;
+      font-size: 0.66rem;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .status-returning { background: var(--accent-emerald); }
+    .status-graduated { background: var(--text-muted); }
+
+    .stat-strong { font-weight: 700; color: var(--text-primary); }
+    .stat-muted { color: var(--text-muted); }
+
+    /* Player Detail Modal (<dialog>) */
+    dialog#player-dialog {
+      padding: 0;
+      border: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      width: min(760px, calc(100vw - 1.5rem));
+      max-height: calc(100dvh - 2rem);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      margin: auto;
+    }
+
+    dialog#player-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog#player-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog#player-dialog::backdrop {
+      background: rgba(5, 8, 18, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .modal-head {
+      padding: 1rem 1.15rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+      z-index: 4;
+    }
+
+    .modal-player-id {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .modal-jersey {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.2rem;
+    }
+
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close-btn:hover { border-color: var(--border-highlight); }
+
+    .modal-body {
+      padding: 1rem 1.15rem 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .modal-kpi {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+    }
+
+    .modal-kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .modal-kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 0.1rem;
+    }
+
+    .modal-section-title {
+      margin: 0 0 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .prog-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .share-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .share-item {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+    }
+
+    .share-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-table th, .modal-table td {
+      padding: 0.48rem 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .modal-table th:first-child, .modal-table td:first-child { text-align: left; }
+    .modal-table thead th {
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      background: var(--bg-surface-elevated);
+    }
+
+    .mp-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-sky);
+    }
+    .mp-link:hover { text-decoration: underline; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-top: 0.5rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .kpi-grid, .retention-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .leaders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 0.75rem 0.65rem 1.5rem; }
+      .card { padding: 0.9rem 0.8rem; border-radius: 16px; }
+      .leaders-grid { grid-template-columns: 1fr; }
+      .modal-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .share-list { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 1.32rem; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar-inner { padding: 0.55rem 0.65rem; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.92rem; }
+      .brand-badge { width: 38px; height: 28px; font-size: 0.74rem; }
+      .back-pill { padding: 0.36rem 0.6rem; font-size: 0.78rem; }
+      .theme-btn span.theme-label { display: none; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="index.html" class="back-pill" aria-label="Back to MHS Sports">← MHS</a>
+        <span class="brand-badge" aria-hidden="true">MHS</span>
+        <div class="brand-titles">
+          <h1 class="brand-title">Girls' Volleyball Performance</h1>
+          <div class="brand-sub">Melrose High Varsity &bull; 2023–2026 Verified MaxPreps Analytics</div>
+        </div>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label" id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Season Switcher & Record Status -->
+    <section class="season-bar" aria-label="Season selection">
+      <div class="segmented" id="season-switcher" role="tablist" aria-label="Select volleyball season"></div>
+      <div class="status-meta" id="season-status"></div>
+    </section>
+
+    <!-- Team KPI Strip -->
+    <section class="kpi-grid" id="kpi-grid" aria-label="Team performance summary"></section>
+
+    <!-- Returning Core vs Departing Seniors (Active Season Only) -->
+    <section class="card" id="retention-card" style="display:none;">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Returning Core vs. Departing Seniors</h2>
+          <p class="card-subtitle" id="retention-subtitle"></p>
+        </div>
+      </div>
+      <div class="retention-grid" id="retention-grid"></div>
+    </section>
+
+    <!-- Multi-Year Grouped Bar Chart -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="chart-title">Multi-Year Production (2023–2026)</h2>
+          <p class="card-subtitle">Top varsity contributors compared side-by-side across seasons &bull; Tap any player to open their profile</p>
+        </div>
+        <div class="pill-tabs" id="chart-tabs" role="tablist" aria-label="Comparison category">
+          <button type="button" class="pill-tab active" data-cat="kills">Scoring (Kills)</button>
+          <button type="button" class="pill-tab" data-cat="digs">Defense (Digs)</button>
+          <button type="button" class="pill-tab" data-cat="receptions">Serve-Receive</button>
+          <button type="button" class="pill-tab" data-cat="pts">Service Pts</button>
+          <button type="button" class="pill-tab" data-cat="assists">Setting (Ast)</button>
+        </div>
+      </div>
+      <div class="chart-legend" id="chart-legend"></div>
+      <div class="chart-wrap" id="chart-wrap"></div>
+    </section>
+
+    <!-- Skill Leader Cards -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="leaders-title">Skill Leaders</h2>
+          <p class="card-subtitle">Per-set efficiency &amp; volume leaders &bull; Tap any athlete for multi-season breakdown</p>
+        </div>
+      </div>
+      <div class="leaders-grid" id="leaders-grid"></div>
+    </section>
+
+    <!-- Sortable Roster Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="roster-title">Varsity Roster &amp; Stats</h2>
+          <p class="card-subtitle">Click any column header to sort &bull; Tap a player name to view career progression</p>
+        </div>
+      </div>
+
+      <div class="table-controls">
+        <div class="pill-tabs" id="roster-filters" role="group" aria-label="Filter players">
+          <button type="button" class="pill-tab active" data-filter="all">All</button>
+          <button type="button" class="pill-tab" data-filter="returning">Returning</button>
+          <button type="button" class="pill-tab" data-filter="graduated">Graduated</button>
+        </div>
+        <input type="search" class="search-input" id="roster-search" placeholder="Search player or position..." aria-label="Search players">
+      </div>
+
+      <div class="sr-only" role="status" id="sort-status"></div>
+
+      <div class="table-scroll" role="region" aria-labelledby="roster-caption" tabindex="0">
+        <table class="roster-table" id="roster-table">
+          <caption id="roster-caption">Melrose Girls' Volleyball varsity statistics</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="text"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">Player <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">SP <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">K <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">K/S <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">SA <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">Serv% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">PTS <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">D <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">D/S <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">Ast <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">R <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="roster-table" command="--sort" aria-description="Sortable">R/S <span class="sort-icon" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="roster-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note" id="footer-note">Verified via MaxPreps &bull; Melrose High School Girls' Varsity Volleyball</p>
+  </main>
+
+  <!-- Native Modal Dialog for Individual Player Performance -->
+  <dialog id="player-dialog" closedby="any" aria-labelledby="player-dialog-title">
+    <div class="modal-head">
+      <div class="modal-player-id">
+        <div class="modal-jersey" id="modal-jersey">#</div>
+        <div>
+          <h1 class="modal-title" id="player-dialog-title">Player</h1>
+          <div class="modal-sub" id="modal-sub"></div>
+        </div>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="modal-close-btn" aria-label="Close player profile">✕</button>
+      </form>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </dialog>
+
+  <script>
+const VOLLEYBALL_STATS = {"lastUpdated": "2026-12-01T18:34:19.671852", "activeSeason": "2026", "seasonsOrder": ["2023", "2024", "2025", "2026"], "seasons": {"2023": {"season": "2023", "slug": "23-24", "label": "Fall 2023", "record": "20-5", "teamTotals": {"setsPlayed": 83, "kills": 874, "kPerS": 10.53, "sa": 1867, "se": 231, "servPct": 87.6, "pts": 1069, "digs": 1002, "dPerS": 12.07, "assists": 661, "astPerS": 7.96, "receptions": 1007, "rPerS": 12.13, "rosterCount": 15}, "players": [{"id": "acb5ef9a-79e8-4c97-a7e5-95937617a4b3", "careerKey": "name:annaburns", "firstName": "Anna", "lastName": "Burns", "fullName": "Anna Burns", "jersey": "2", "position": "DS", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/anna-burns/?careerid=rrlof8sv1ceff", "stats": {"sp": 17, "kills": 0, "kPerS": 0.0, "sa": 37, "se": 4, "servPct": 89.2, "pts": 19, "digs": 5, "dPerS": 0.3, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.4, "rPerM": 0.5}}, {"id": "f80a7546-1729-4dbb-886d-54858b7757d5", "careerKey": "name:genevievealbuja", "firstName": "Genevieve", "lastName": "Albuja", "fullName": "Genevieve Albuja", "jersey": "", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/genevieve-albuja/?careerid=eisoat0uo6f22", "stats": {"sp": 82, "kills": 1, "kPerS": 0.0, "sa": 213, "se": 27, "servPct": 87.3, "pts": 124, "digs": 133, "dPerS": 1.6, "dPerM": 5.8, "assists": 0, "astPerS": 0.0, "receptions": 171, "rPerS": 2.1, "rPerM": 7.4}}, {"id": "21bbd383-e256-4bc4-9a36-f3169ec7aa09", "careerKey": "name:emmeboyer", "firstName": "Emme", "lastName": "Boyer", "fullName": "Emme Boyer", "jersey": "", "position": "RS", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/emme-boyer/?careerid=eufrlei9kj5bb", "stats": {"sp": 22, "kills": 10, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 5, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.3}}, {"id": "ed5dc98e-0bc6-4ddd-87e0-5be1006eb2fc", "careerKey": "name:abbydennison", "firstName": "Abby", "lastName": "Dennison", "fullName": "Abby Dennison", "jersey": "", "position": "RS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/abby-dennison/?careerid=ut95ojgnam355", "stats": {"sp": 66, "kills": 33, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 26, "dPerS": 0.4, "dPerM": 1.3, "assists": 0, "astPerS": 0.0, "receptions": 13, "rPerS": 0.2, "rPerM": 0.7}}, {"id": "8b1f1753-39a3-4691-8cc8-1979d5639515", "careerKey": "name:leahfowke", "firstName": "Leah", "lastName": "Fowke", "fullName": "Leah Fowke", "jersey": "", "position": "S", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leah-fowke/?careerid=lom2pqi2kurvf", "stats": {"sp": 82, "kills": 30, "kPerS": 0.4, "sa": 361, "se": 47, "servPct": 87.0, "pts": 224, "digs": 136, "dPerS": 1.7, "dPerM": 5.9, "assists": 625, "astPerS": 7.6, "receptions": 2, "rPerS": 0.0, "rPerM": 0.1}}, {"id": "ac8297f4-4115-48c4-a23d-6c7382f233b9", "careerKey": "name:gracegentile", "firstName": "Grace", "lastName": "Gentile", "fullName": "Grace Gentile", "jersey": "", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/grace-gentile/?careerid=9590etrinbe77", "stats": {"sp": 83, "kills": 2, "kPerS": 0.0, "sa": 327, "se": 46, "servPct": 85.9, "pts": 179, "digs": 315, "dPerS": 3.8, "dPerM": 13.7, "assists": 16, "astPerS": 0.2, "receptions": 374, "rPerS": 4.5, "rPerM": 16.3}}, {"id": "098b6eae-7e97-405b-a4b8-25d76239d928", "careerKey": "name:carolinehigonenq", "firstName": "Caroline", "lastName": "Higonenq", "fullName": "Caroline Higonenq", "jersey": "", "position": "OH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/caroline-higonenq/?careerid=81squioi0pv00", "stats": {"sp": 11, "kills": 6, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 7, "dPerS": 0.6, "dPerM": 1.8, "assists": 0, "astPerS": 0.0, "receptions": 14, "rPerS": 1.3, "rPerM": 3.5}}, {"id": "97f52081-db68-4e44-8319-f9f0f01c5d34", "careerKey": "name:alexhoman", "firstName": "Alex", "lastName": "Homan", "fullName": "Alex Homan", "jersey": "", "position": "S", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alex-homan/?careerid=pqdlc23vmlpqa", "stats": {"sp": 55, "kills": 1, "kPerS": 0.0, "sa": 133, "se": 16, "servPct": 88.0, "pts": 69, "digs": 17, "dPerS": 0.3, "dPerM": 0.9, "assists": 10, "astPerS": 0.2, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1}}, {"id": "15cc1678-c6fe-4d7c-bc14-45bdb3d72c59", "careerKey": "name:sadiejaggers", "firstName": "Sadie", "lastName": "Jaggers", "fullName": "Sadie Jaggers", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-jaggers/?careerid=ig57vfb555rn7", "stats": {"sp": 83, "kills": 312, "kPerS": 3.8, "sa": 257, "se": 18, "servPct": 93.0, "pts": 132, "digs": 145, "dPerS": 1.7, "dPerM": 6.3, "assists": 2, "astPerS": 0.0, "receptions": 170, "rPerS": 2.0, "rPerM": 7.4}}, {"id": "e6b25726-7031-46c3-9908-c29267187e4e", "careerKey": "name:manonmarchais", "firstName": "Manon", "lastName": "Marchais", "fullName": "Manon Marchais", "jersey": "", "position": "RS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/manon-marchais/?careerid=8697h8pcimuee", "stats": {"sp": 81, "kills": 111, "kPerS": 1.4, "sa": 41, "se": 6, "servPct": 85.4, "pts": 18, "digs": 27, "dPerS": 0.3, "dPerM": 1.2, "assists": 1, "astPerS": 0.0, "receptions": 50, "rPerS": 0.6, "rPerM": 2.2}}, {"id": "c37ba381-da3e-4767-b0d5-2ac451412521", "careerKey": "name:milananoessel", "firstName": "Milana", "lastName": "Noessel", "fullName": "Milana Noessel", "jersey": "", "position": "OH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/milana-noessel/?careerid=2q3o2r0q0n3bb", "stats": {"sp": 8, "kills": 0, "kPerS": 0.0, "sa": 7, "se": 2, "servPct": 71.4, "pts": 4, "digs": 5, "dPerS": 0.6, "dPerM": 0.8, "assists": 1, "astPerS": 0.1, "receptions": 4, "rPerS": 0.5, "rPerM": 0.7}}, {"id": "125b8555-6925-47af-99de-f1d8e78fbe3f", "careerKey": "name:sofiapapatsoris", "firstName": "Sofia", "lastName": "Papatsoris", "fullName": "Sofia Papatsoris", "jersey": "", "position": "MH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sofia-papatsoris/?careerid=dshb4n4nhndcc", "stats": {"sp": 64, "kills": 123, "kPerS": 1.9, "sa": 35, "se": 6, "servPct": 82.9, "pts": 19, "digs": 8, "dPerS": 0.1, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "771ee914-928f-4512-96d2-d28c92292052", "careerKey": "name:avaperrotti", "firstName": "Ava", "lastName": "Perrotti", "fullName": "Ava Perrotti", "jersey": "", "position": "OH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ava-perrotti/?careerid=vgr0bme21auh1", "stats": {"sp": 24, "kills": 4, "kPerS": 0.2, "sa": 25, "se": 4, "servPct": 84.0, "pts": 11, "digs": 5, "dPerS": 0.2, "dPerM": 0.5, "assists": 2, "astPerS": 0.1, "receptions": 10, "rPerS": 0.4, "rPerM": 0.9}}, {"id": "5c321443-1670-4e40-86be-c95d3a5bbc68", "careerKey": "name:maggieturner", "firstName": "Maggie", "lastName": "Turner", "fullName": "Maggie Turner", "jersey": "", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-turner/?careerid=r74sv5c1hcn44", "stats": {"sp": 83, "kills": 1, "kPerS": 0.0, "sa": 431, "se": 55, "servPct": 87.2, "pts": 270, "digs": 168, "dPerS": 2.0, "dPerM": 7.3, "assists": 4, "astPerS": 0.0, "receptions": 189, "rPerS": 2.3, "rPerM": 8.2}}, {"id": "5893b807-fa4b-4e63-bf76-636ce4984834", "careerKey": "name:sabinewenzel", "firstName": "Sabine", "lastName": "Wenzel", "fullName": "Sabine Wenzel", "jersey": "", "position": "MH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabine-wenzel/?careerid=up2d5a7sp73o8", "stats": {"sp": 83, "kills": 240, "kPerS": 2.9, "sa": 0, "se": 0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}]}, "2024": {"season": "2024", "slug": "24-25", "label": "Fall 2024", "record": "19-5", "teamTotals": {"setsPlayed": 73, "kills": 778, "kPerS": 10.66, "sa": 1640, "se": 174, "servPct": 89.4, "pts": 959, "digs": 850, "dPerS": 11.64, "assists": 620, "astPerS": 8.49, "receptions": 816, "rPerS": 11.18, "rosterCount": 17}, "players": [{"id": "d1673499-31dc-4b68-bab7-f72fdd4d9476", "careerKey": "name:annaburns", "firstName": "Anna", "lastName": "Burns", "fullName": "Anna Burns", "jersey": "2", "position": "OPP", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/anna-burns/?careerid=buu4jpkcdrtsc", "stats": {"sp": 28, "kills": 0, "kPerS": 0.0, "sa": 72, "se": 11, "servPct": 84.7, "pts": 36, "digs": 30, "dPerS": 1.1, "dPerM": 2.3, "assists": 6, "astPerS": 0.2, "receptions": 30, "rPerS": 1.1, "rPerM": 2.3}}, {"id": "ba824176-c9e5-43e7-bbd1-e8b60e08a561", "careerKey": "name:sadiesmith", "firstName": "Sadie", "lastName": "Smith", "fullName": "Sadie Smith", "jersey": "6", "position": "S", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-smith/?careerid=ou78uehu5deqa", "stats": {"sp": 8, "kills": 11, "kPerS": 1.4, "sa": 1, "se": 0, "servPct": 100.0, "pts": 0, "digs": 16, "dPerS": 2.0, "dPerM": 5.3, "assists": 2, "astPerS": 0.3, "receptions": 7, "rPerS": 0.9, "rPerM": 2.3}}, {"id": "62bffdb3-3cb8-4588-9ccd-a58c9cc29c92", "careerKey": "name:maggieshoemaker", "firstName": "Maggie", "lastName": "Shoemaker", "fullName": "Maggie Shoemaker", "jersey": "11", "position": "OH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-shoemaker/?careerid=ns2h4v49c0s44", "stats": {"sp": 28, "kills": 25, "kPerS": 0.9, "sa": 7, "se": 1, "servPct": 85.7, "pts": 3, "digs": 5, "dPerS": 0.2, "dPerM": 0.4, "assists": 1, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.3}}, {"id": "ec30739d-ca00-4f83-82de-a2083267c999", "careerKey": "name:ellafriedlaender", "firstName": "Ella", "lastName": "Friedlaender", "fullName": "Ella Friedlaender", "jersey": "14", "position": "RS", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ella-friedlaender/?careerid=8pgen0ffa8jo8", "stats": {"sp": 18, "kills": 15, "kPerS": 0.8, "sa": 0, "se": 0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.1, "rPerM": 0.1}}, {"id": "fabda02b-1617-4881-b498-0efadda5f261", "careerKey": "name:elisemarchais", "firstName": "Elise", "lastName": "Marchais", "fullName": "Elise Marchais", "jersey": "15", "position": "OH", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/elise-marchais/?careerid=d58qmr3ee55ee", "stats": {"sp": 15, "kills": 9, "kPerS": 0.6, "sa": 20, "se": 3, "servPct": 85.0, "pts": 15, "digs": 10, "dPerS": 0.7, "dPerM": 1.1, "assists": 0, "astPerS": 0.0, "receptions": 10, "rPerS": 0.7, "rPerM": 1.1}}, {"id": "20733245-6187-4d3d-a62b-4563f3e07077", "careerKey": "name:adeleakland", "firstName": "Adele", "lastName": "Akland", "fullName": "Adele Akland", "jersey": "", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adele-akland/?careerid=2k7oj7p0ld8n7", "stats": {"sp": 43, "kills": 0, "kPerS": 0.0, "sa": 132, "se": 8, "servPct": 93.9, "pts": 75, "digs": 11, "dPerS": 0.3, "dPerM": 0.7, "assists": 0, "astPerS": 0.0, "receptions": 4, "rPerS": 0.1, "rPerM": 0.3}}, {"id": "d8867d2f-bd8a-4cd4-ab1c-5a09d3248981", "careerKey": "name:genevievealbuja", "firstName": "Gg", "lastName": "Albuja", "fullName": "Gg Albuja", "jersey": "", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/gg-albuja/?careerid=g6hbmckcp16j3", "stats": {"sp": 72, "kills": 1, "kPerS": 0.0, "sa": 350, "se": 43, "servPct": 87.7, "pts": 211, "digs": 148, "dPerS": 2.1, "dPerM": 6.7, "assists": 6, "astPerS": 0.1, "receptions": 186, "rPerS": 2.6, "rPerM": 8.5}}, {"id": "32e9dc5c-6af5-42a3-9277-f2c8f2d90438", "careerKey": "name:emmeboyer", "firstName": "Emme", "lastName": "Boyer", "fullName": "Emme Boyer", "jersey": "", "position": "OH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/emme-boyer/?careerid=eufrlei9kj5bb", "stats": {"sp": 63, "kills": 97, "kPerS": 1.5, "sa": 0, "se": 0, "pts": 0, "digs": 11, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 24, "rPerS": 0.4, "rPerM": 1.1}}, {"id": "e12cbeea-a8a7-4696-a175-54fb8341cb19", "careerKey": "name:abbydennison", "firstName": "Abby", "lastName": "Dennison", "fullName": "Abby Dennison", "jersey": "", "position": "RS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/abby-dennison/?careerid=ut95ojgnam355", "stats": {"sp": 61, "kills": 26, "kPerS": 0.4, "sa": 7, "se": 0, "servPct": 100.0, "pts": 4, "digs": 9, "dPerS": 0.1, "dPerM": 0.4, "assists": 3, "astPerS": 0.0, "receptions": 3, "rPerS": 0.0, "rPerM": 0.1}}, {"id": "23f36f35-a80f-421d-a405-d6a7ec50ab7d", "careerKey": "name:leahfowke", "firstName": "Leah", "lastName": "Fowke", "fullName": "Leah Fowke", "jersey": "", "position": "S", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leah-fowke/?careerid=lom2pqi2kurvf", "stats": {"sp": 72, "kills": 52, "kPerS": 0.7, "sa": 269, "se": 35, "servPct": 87.0, "pts": 158, "digs": 121, "dPerS": 1.7, "dPerM": 5.5, "assists": 550, "astPerS": 7.6, "receptions": 9, "rPerS": 0.1, "rPerM": 0.4}}, {"id": "9b5b2dcb-0ddd-4717-83a0-3d86ccf71eff", "careerKey": "name:carolinehigonenq", "firstName": "Caroline", "lastName": "Higonenq", "fullName": "Caroline Higonenq", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/caroline-higonenq/?careerid=81squioi0pv00", "stats": {"sp": 57, "kills": 148, "kPerS": 2.6, "sa": 163, "se": 23, "servPct": 85.9, "pts": 85, "digs": 130, "dPerS": 2.3, "dPerM": 7.2, "assists": 2, "astPerS": 0.0, "receptions": 135, "rPerS": 2.4, "rPerM": 7.5}}, {"id": "656b0a41-7698-46c3-bba4-1dcd8bcc495e", "careerKey": "name:alexhoman", "firstName": "Alex", "lastName": "Homan", "fullName": "Alex Homan", "jersey": "", "position": "S", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alex-homan/?careerid=pqdlc23vmlpqa", "stats": {"sp": 68, "kills": 1, "kPerS": 0.0, "sa": 185, "se": 18, "servPct": 90.3, "pts": 104, "digs": 102, "dPerS": 1.5, "dPerM": 4.6, "assists": 30, "astPerS": 0.4, "receptions": 120, "rPerS": 1.8, "rPerM": 5.5}}, {"id": "d41a0a78-87e8-4497-8a20-8943fde4cd15", "careerKey": "name:milananoessel", "firstName": "Milana", "lastName": "Noessel", "fullName": "Milana Noessel", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/milana-noessel/?careerid=2q3o2r0q0n3bb", "stats": {"sp": 7, "kills": 5, "kPerS": 0.7, "sa": 12, "se": 2, "servPct": 83.3, "pts": 6, "digs": 2, "dPerS": 0.3, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.1, "rPerM": 0.2}}, {"id": "1ae629f4-762b-4757-9bba-f027d4cb9cb0", "careerKey": "name:sofiapapatsoris", "firstName": "Sofia", "lastName": "Papatsoris", "fullName": "Sofia Papatsoris", "jersey": "", "position": "MH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sofia-papatsoris/?careerid=dshb4n4nhndcc", "stats": {"sp": 53, "kills": 123, "kPerS": 2.3, "sa": 55, "se": 4, "servPct": 92.7, "pts": 26, "digs": 22, "dPerS": 0.4, "dPerM": 1.2, "assists": 2, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "3cb1a1dc-19b7-4b7b-abce-d51524e98b79", "careerKey": "name:avaperrotti", "firstName": "Ava", "lastName": "Perrotti", "fullName": "Ava Perrotti", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ava-perrotti/?careerid=01npia6sa8ucc", "stats": {"sp": 9, "kills": 7, "kPerS": 0.8, "sa": 22, "se": 0, "servPct": 100.0, "pts": 17, "digs": 3, "dPerS": 0.3, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.7, "rPerM": 0.9}}, {"id": "79002bad-6818-4f7d-bf4b-78f5b21d558f", "careerKey": "name:maggieturner", "firstName": "Maggie", "lastName": "Turner", "fullName": "Maggie Turner", "jersey": "", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-turner/?careerid=r74sv5c1hcn44", "stats": {"sp": 73, "kills": 1, "kPerS": 0.0, "sa": 344, "se": 26, "servPct": 92.4, "pts": 218, "digs": 226, "dPerS": 3.1, "dPerM": 10.3, "assists": 17, "astPerS": 0.2, "receptions": 277, "rPerS": 3.8, "rPerM": 12.6}}, {"id": "3928de7b-5b6f-4a6d-824c-a41db9479dcc", "careerKey": "name:sabinewenzel", "firstName": "Sabine", "lastName": "Wenzel", "fullName": "Sabine Wenzel", "jersey": "", "position": "MH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabine-wenzel/?careerid=up2d5a7sp73o8", "stats": {"sp": 68, "kills": 257, "kPerS": 3.8, "sa": 1, "se": 0, "servPct": 100.0, "pts": 1, "digs": 4, "dPerS": 0.1, "dPerM": 0.2, "assists": 1, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}]}, "2025": {"season": "2025", "slug": "25-26", "label": "Fall 2025", "record": "13-8", "teamTotals": {"setsPlayed": 78, "kills": 802, "kPerS": 10.28, "sa": 1689, "se": 144, "servPct": 91.5, "pts": 979, "digs": 761, "dPerS": 9.76, "assists": 578, "astPerS": 7.41, "receptions": 975, "rPerS": 12.5, "rosterCount": 17}, "players": [{"id": "d1458fc1-5135-4d41-9718-1d4d911511f9", "careerKey": "name:genoverlan", "firstName": "Gen", "lastName": "Overlan", "fullName": "Gen Overlan", "jersey": "1", "position": "DS", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/gen-overlan/?careerid=usbe9h773vmbb", "stats": {"sp": 37, "kills": 0, "kPerS": 0.0, "sa": 114, "se": 10, "servPct": 91.2, "pts": 60, "digs": 50, "dPerS": 1.4, "dPerM": 4.5, "assists": 1, "astPerS": 0.0, "receptions": 76, "rPerS": 2.1, "rPerM": 6.9}}, {"id": "ded2de35-f964-429d-a815-cfbf0b1d6912", "careerKey": "name:annaburns", "firstName": "Anna", "lastName": "Burns", "fullName": "Anna Burns", "jersey": "2", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/anna-burns/?careerid=rrlof8sv1ceff", "stats": {"sp": 78, "kills": 2, "kPerS": 0.0, "sa": 319, "se": 17, "servPct": 94.7, "pts": 195, "digs": 204, "dPerS": 2.6, "dPerM": 9.7, "assists": 12, "astPerS": 0.2, "receptions": 287, "rPerS": 3.7, "rPerM": 13.7}}, {"id": "0d2e5231-9c8d-4a0c-ba15-8376c3b45ae7", "careerKey": "name:kaylaton", "firstName": "Kayla", "lastName": "Ton", "fullName": "Kayla Ton", "jersey": "3", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/kayla-ton/?careerid=616a72c59cstd", "stats": {"sp": 3, "kills": 0, "kPerS": 0.0, "sa": 4, "se": 0, "servPct": 100.0, "pts": 4, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 2, "rPerS": 0.7, "rPerM": 0.7}}, {"id": "872254c2-0663-4209-b01a-4e89f2f1cc67", "careerKey": "name:leilakiggundu", "firstName": "Leila", "lastName": "Kiggundu", "fullName": "Leila Kiggundu", "jersey": "4", "position": "S", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leila-kiggundu/?careerid=5fv62em6hb533", "stats": {}}, {"id": "5735194c-8ad5-4473-bd96-7b9523619bf4", "careerKey": "name:sadiesmith", "firstName": "Sadie", "lastName": "Smith", "fullName": "Sadie Smith", "jersey": "6", "position": "S", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-smith/?careerid=ou78uehu5deqa", "stats": {"sp": 78, "kills": 16, "kPerS": 0.2, "sa": 200, "se": 12, "servPct": 94.0, "pts": 100, "digs": 110, "dPerS": 1.4, "dPerM": 5.2, "assists": 555, "astPerS": 7.1, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "9558a1be-0cee-47d8-ab27-651f86bc6546", "careerKey": "name:danidigiorgio", "firstName": "Daniella", "lastName": "DiGiorgio", "fullName": "Daniella DiGiorgio", "jersey": "7", "position": "DS", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/daniella-digiorgio/?careerid=cp3n4nhlkh0k4", "stats": {"sp": 77, "kills": 0, "kPerS": 0.0, "sa": 365, "se": 14, "servPct": 96.2, "pts": 237, "digs": 160, "dPerS": 2.1, "dPerM": 7.6, "assists": 1, "astPerS": 0.0, "receptions": 201, "rPerS": 2.6, "rPerM": 9.6}}, {"id": "7c6179fa-9186-47a3-aa79-9a5f941b633b", "careerKey": "name:ameliejohnson", "firstName": "Amelie", "lastName": "Johnson", "fullName": "Amelie Johnson", "jersey": "8", "position": "RS", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/amelie-johnson/?careerid=bc8l1ropafb88", "stats": {"sp": 4, "kills": 1, "kPerS": 0.3, "sa": 1, "se": 1, "servPct": 0.0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "a63329f7-3687-4e7a-ab28-f4bbed881ce5", "careerKey": "name:adrianasantoriello", "firstName": "Adriana", "lastName": "Santoriello", "fullName": "Adriana Santoriello", "jersey": "9", "position": "OH", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adriana-santoriello/?careerid=suiogvkm8ch88", "stats": {"sp": 77, "kills": 133, "kPerS": 1.7, "sa": 122, "se": 25, "servPct": 79.5, "pts": 70, "digs": 84, "dPerS": 1.1, "dPerM": 4.0, "assists": 5, "astPerS": 0.1, "receptions": 83, "rPerS": 1.1, "rPerM": 4.0}}, {"id": "50e2536b-d305-4cea-876b-d12a367da086", "careerKey": "name:alisadautovic", "firstName": "Alisa", "lastName": "Dautovic", "fullName": "Alisa Dautovic", "jersey": "10", "position": "OH", "year": "Fr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alisa-dautovic/?careerid=d9qh0va24ikee", "stats": {"sp": 76, "kills": 23, "kPerS": 0.3, "sa": 315, "se": 23, "servPct": 92.7, "pts": 191, "digs": 95, "dPerS": 1.3, "dPerM": 4.5, "assists": 1, "astPerS": 0.0, "receptions": 229, "rPerS": 3.0, "rPerM": 10.9}}, {"id": "f584c5bc-b215-4e6c-a385-500cac97dc31", "careerKey": "name:maggieshoemaker", "firstName": "Maggie", "lastName": "Shoemaker", "fullName": "Maggie Shoemaker", "jersey": "11", "position": "MH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-shoemaker/?careerid=ns2h4v49c0s44", "stats": {"sp": 37, "kills": 16, "kPerS": 0.4, "sa": 76, "se": 11, "servPct": 85.5, "pts": 35, "digs": 8, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.2}}, {"id": "208e8ace-430f-4883-9ddf-af41c272bb0b", "careerKey": "name:sabrinamcart", "firstName": "Sabrina", "lastName": "McArt", "fullName": "Sabrina McArt", "jersey": "13", "position": "MH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabrina-mcart/?careerid=ninaliut7fbue", "stats": {"sp": 15, "kills": 15, "kPerS": 1.0, "sa": 3, "se": 1, "servPct": 66.7, "pts": 0, "digs": 2, "dPerS": 0.1, "dPerM": 0.2, "assists": 0, "astPerS": 0.0, "receptions": 2, "rPerS": 0.1, "rPerM": 0.2}}, {"id": "7cb95ee5-a835-47c1-a710-962228ba89cf", "careerKey": "name:ellafriedlaender", "firstName": "Ella", "lastName": "Friedlaender", "fullName": "Ella Friedlaender", "jersey": "14", "position": "RS", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ella-friedlaender/?careerid=8pgen0ffa8jo8", "stats": {"sp": 60, "kills": 66, "kPerS": 1.1, "sa": 8, "se": 1, "servPct": 87.5, "pts": 2, "digs": 6, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 21, "rPerS": 0.4, "rPerM": 1.0}}, {"id": "767f1d21-3e02-4fc4-aeb5-ff2292045201", "careerKey": "name:elisemarchais", "firstName": "Elise", "lastName": "Marchais", "fullName": "Elise Marchais", "jersey": "15", "position": "OH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/elise-marchais/?careerid=d58qmr3ee55ee", "stats": {"sp": 73, "kills": 82, "kPerS": 1.1, "sa": 18, "se": 4, "servPct": 77.8, "pts": 11, "digs": 29, "dPerS": 0.4, "dPerM": 1.4, "assists": 2, "astPerS": 0.0, "receptions": 53, "rPerS": 0.7, "rPerM": 2.5}}, {"id": "b143c1a6-c58f-4811-b084-81690b7cb0c4", "careerKey": "name:adeleakland", "firstName": "Adele", "lastName": "Akland", "fullName": "Adele Akland", "jersey": "", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adele-akland/?careerid=2k7oj7p0ld8n7", "stats": {"sp": 20, "kills": 0, "kPerS": 0.0, "sa": 48, "se": 11, "servPct": 77.1, "pts": 25, "digs": 3, "dPerS": 0.2, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 7, "rPerS": 0.4, "rPerM": 0.6}}, {"id": "ee3206fb-ff20-4ff3-8dd8-8d04e7929336", "careerKey": "name:emmeboyer", "firstName": "Emme", "lastName": "Boyer", "fullName": "Emme Boyer", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/emme-boyer/?careerid=eufrlei9kj5bb", "stats": {"sp": 46, "kills": 71, "kPerS": 1.5, "sa": 79, "se": 13, "servPct": 83.5, "pts": 41, "digs": 5, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1}}, {"id": "32d16910-d988-45af-8e89-f7c3fd5d23d8", "careerKey": "name:julietchevalier", "firstName": "Juliet", "lastName": "Chevalier", "fullName": "Juliet Chevalier", "jersey": "", "position": "OH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/juliet-chevalier/?careerid=t77toc0uv1mvf", "stats": {"sp": 13, "kills": 8, "kPerS": 0.6, "sa": 17, "se": 1, "servPct": 94.1, "pts": 8, "digs": 4, "dPerS": 0.3, "dPerM": 0.4, "assists": 1, "astPerS": 0.1, "receptions": 10, "rPerS": 0.8, "rPerM": 1.1}}, {"id": "5b972d3e-ebff-44df-89f7-8c5be18fd968", "careerKey": "name:sabinewenzel", "firstName": "Sabine", "lastName": "Wenzel", "fullName": "Sabine Wenzel", "jersey": "", "position": "MH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabine-wenzel/?careerid=up2d5a7sp73o8", "stats": {"sp": 76, "kills": 369, "kPerS": 4.9, "sa": 0, "se": 0, "pts": 0, "digs": 1, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}]}, "2026": {"season": "2026", "slug": "26-27", "label": "Fall 2026", "record": "18-5", "teamTotals": {"setsPlayed": 79, "kills": 882, "kPerS": 11.16, "sa": 1812, "se": 197, "servPct": 89.1, "pts": 1015, "digs": 904, "dPerS": 11.44, "assists": 719, "astPerS": 9.1, "receptions": 982, "rPerS": 12.43, "rosterCount": 15}, "players": [{"id": "99c9d3ba-9290-4d19-9d25-7901e44729ea", "careerKey": "name:genoverlan", "firstName": "Gen", "lastName": "Overlan", "fullName": "Gen Overlan", "jersey": "1", "position": "DS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/gen-overlan/?careerid=usbe9h773vmbb", "stats": {"sp": 79, "kills": 1, "kPerS": 0.0, "sa": 102, "se": 3, "servPct": 97.1, "pts": 57, "digs": 111, "dPerS": 1.4, "dPerM": 4.8, "assists": 14, "astPerS": 0.2, "receptions": 235, "rPerS": 3.0, "rPerM": 10.2}}, {"id": "bf35230f-07e8-4b03-8765-75f2700ed7d8", "careerKey": "name:annaburns", "firstName": "Anna", "lastName": "Burns", "fullName": "Anna Burns", "jersey": "2", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/anna-burns/?careerid=rrlof8sv1ceff", "stats": {"sp": 79, "kills": 1, "kPerS": 0.0, "sa": 338, "se": 23, "servPct": 93.2, "pts": 187, "digs": 219, "dPerS": 2.8, "dPerM": 9.5, "assists": 38, "astPerS": 0.5, "receptions": 184, "rPerS": 2.3, "rPerM": 8.0}}, {"id": "aad6a702-a6bf-4799-8f58-34482d8aa9dd", "careerKey": "name:kaylaton", "firstName": "Kayla", "lastName": "Ton", "fullName": "Kayla Ton", "jersey": "3", "position": "DS", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/kayla-ton/?careerid=616a72c59cstd", "stats": {"sp": 14, "kills": 0, "kPerS": 0.0, "sa": 17, "se": 2, "servPct": 88.2, "pts": 5, "digs": 4, "dPerS": 0.3, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.4, "rPerM": 0.6}}, {"id": "3cbdfd33-7f48-4e00-befc-3f928aa7ae21", "careerKey": "name:leilakiggundu", "firstName": "Leila", "lastName": "Kiggundu", "fullName": "Leila Kiggundu", "jersey": "4", "position": "S", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leila-kiggundu/?careerid=5fv62em6hb533", "stats": {"sp": 10, "kills": 2, "kPerS": 0.2, "sa": 21, "se": 1, "servPct": 95.2, "pts": 15, "digs": 5, "dPerS": 0.5, "dPerM": 0.7, "assists": 19, "astPerS": 1.9, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "f5da6b7c-cf66-4a73-bfab-257fdaece583", "careerKey": "name:sadiesmith", "firstName": "Sadie", "lastName": "Smith", "fullName": "Sadie Smith", "jersey": "6", "position": "S", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-smith/?careerid=ou78uehu5deqa", "stats": {"sp": 78, "kills": 61, "kPerS": 0.8, "sa": 235, "se": 14, "servPct": 94.0, "pts": 128, "digs": 155, "dPerS": 2.0, "dPerM": 6.7, "assists": 608, "astPerS": 7.8, "receptions": 1, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "795e8f8a-cd09-440f-9c22-0af1e12f9341", "careerKey": "name:danidigiorgio", "firstName": "Dani", "lastName": "DiGiorgio", "fullName": "Dani DiGiorgio", "jersey": "7", "position": "DS", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/dani-digiorgio/?careerid=k58rnbnp8gh55", "stats": {"sp": 79, "kills": 6, "kPerS": 0.1, "sa": 314, "se": 32, "servPct": 89.8, "pts": 173, "digs": 165, "dPerS": 2.1, "dPerM": 7.2, "assists": 16, "astPerS": 0.2, "receptions": 159, "rPerS": 2.0, "rPerM": 6.9}}, {"id": "3ef25649-3d03-4837-96e8-01911d1eac36", "careerKey": "name:ameliejohnson", "firstName": "Amelie", "lastName": "Johnson", "fullName": "Amelie Johnson", "jersey": "8", "position": "RS", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/amelie-johnson/?careerid=bc8l1ropafb88", "stats": {"sp": 79, "kills": 126, "kPerS": 1.6, "sa": 0, "se": 0, "pts": 0, "digs": 14, "dPerS": 0.2, "dPerM": 0.6, "assists": 2, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.0}}, {"id": "2f052998-6f1e-44c5-abaa-8d335e807422", "careerKey": "name:adrianasantoriello", "firstName": "Adriana", "lastName": "Santoriello", "fullName": "Adriana Santoriello", "jersey": "9", "position": "OH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adriana-santoriello/?careerid=suiogvkm8ch88", "stats": {"sp": 73, "kills": 214, "kPerS": 2.9, "sa": 234, "se": 44, "servPct": 81.2, "pts": 126, "digs": 95, "dPerS": 1.3, "dPerM": 4.5, "assists": 5, "astPerS": 0.1, "receptions": 203, "rPerS": 2.8, "rPerM": 9.7}}, {"id": "36a67bf3-83e4-4ae8-a923-f7d4e38c22a1", "careerKey": "name:alisadautovic", "firstName": "Alisa", "lastName": "Dautovic", "fullName": "Alisa Dautovic", "jersey": "10", "position": "OH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alisa-dautovic/?careerid=d9qh0va24ikee", "stats": {"sp": 72, "kills": 126, "kPerS": 1.8, "sa": 265, "se": 23, "servPct": 91.3, "pts": 166, "digs": 86, "dPerS": 1.2, "dPerM": 3.9, "assists": 9, "astPerS": 0.1, "receptions": 161, "rPerS": 2.2, "rPerM": 7.3}}, {"id": "d2194a3b-dbc2-4802-abb2-109f6b7a9be1", "careerKey": "name:maggieshoemaker", "firstName": "Maggie", "lastName": "Shoemaker", "fullName": "Maggie Shoemaker", "jersey": "11", "position": "MH", "year": "Sr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-shoemaker/?careerid=ns2h4v49c0s44", "stats": {"sp": 21, "kills": 24, "kPerS": 1.1, "sa": 24, "se": 5, "servPct": 79.2, "pts": 10, "digs": 4, "dPerS": 0.2, "dPerM": 0.3, "assists": 1, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1}}, {"id": "d81cc99d-edd0-42b2-8080-23a452f1fbec", "careerKey": "name:miasasso", "firstName": "Mia", "lastName": "Sasso", "fullName": "Mia Sasso", "jersey": "12", "position": "OH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/mia-sasso/?careerid=smqsr9khrn244", "stats": {"sp": 10, "kills": 0, "kPerS": 0.0, "sa": 12, "se": 2, "servPct": 83.3, "pts": 8, "digs": 3, "dPerS": 0.3, "dPerM": 0.4, "assists": 1, "astPerS": 0.1, "receptions": 4, "rPerS": 0.4, "rPerM": 0.6}}, {"id": "7070f17f-5e2e-4e98-b213-9b0138acdff2", "careerKey": "name:sabrinamcart", "firstName": "Sabrina", "lastName": "McArt", "fullName": "Sabrina McArt", "jersey": "13", "position": "MH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabrina-mcart/?careerid=ninaliut7fbue", "stats": {"sp": 67, "kills": 90, "kPerS": 1.3, "sa": 16, "se": 4, "servPct": 75.0, "pts": 7, "digs": 6, "dPerS": 0.1, "dPerM": 0.3, "assists": 2, "astPerS": 0.0, "receptions": 13, "rPerS": 0.2, "rPerM": 0.6}}, {"id": "0a1d4279-89a0-4088-baa0-ca931f4e69a2", "careerKey": "name:ellafriedlaender", "firstName": "Ella", "lastName": "Friedlaender", "fullName": "Ella Friedlaender", "jersey": "14", "position": "RS", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ella-friedlaender/?careerid=8pgen0ffa8jo8", "stats": {}}, {"id": "9b044017-d2e2-4fac-bd4d-2937687fb0dd", "careerKey": "name:elisemarchais", "firstName": "Elise", "lastName": "Marchais", "fullName": "Elise Marchais", "jersey": "15", "position": "MH", "year": "Jr.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/elise-marchais/?careerid=d58qmr3ee55ee", "stats": {"sp": 78, "kills": 211, "kPerS": 2.7, "sa": 220, "se": 41, "servPct": 81.4, "pts": 126, "digs": 34, "dPerS": 0.4, "dPerM": 1.5, "assists": 4, "astPerS": 0.1, "receptions": 14, "rPerS": 0.2, "rPerM": 0.6}}, {"id": "81fdc2cf-fcbd-4376-9622-c268f4597a67", "careerKey": "name:lorenacontin", "firstName": "Lorena", "lastName": "Contin", "fullName": "Lorena Contin", "jersey": "16", "position": "MH", "year": "So.", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/lorena-contin/?careerid=2ll60p1sida55", "stats": {"sp": 24, "kills": 20, "kPerS": 0.8, "sa": 14, "se": 3, "servPct": 78.6, "pts": 7, "digs": 3, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0}}]}}, "careers": {"name:annaburns": {"careerKey": "name:annaburns", "fullName": "Anna Burns", "firstName": "Anna", "lastName": "Burns", "jersey": "2", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/anna-burns/?careerid=rrlof8sv1ceff", "latestSeason": "2026", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024", "2025", "2026"], "bySeason": {"2023": {"sp": 17, "kills": 0, "kPerS": 0.0, "sa": 37, "se": 4, "servPct": 89.2, "pts": 19, "digs": 5, "dPerS": 0.3, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.4, "rPerM": 0.5, "year": "Fr.", "jersey": "2", "position": "DS"}, "2024": {"sp": 28, "kills": 0, "kPerS": 0.0, "sa": 72, "se": 11, "servPct": 84.7, "pts": 36, "digs": 30, "dPerS": 1.1, "dPerM": 2.3, "assists": 6, "astPerS": 0.2, "receptions": 30, "rPerS": 1.1, "rPerM": 2.3, "year": "So.", "jersey": "2", "position": "OPP"}, "2025": {"sp": 78, "kills": 2, "kPerS": 0.0, "sa": 319, "se": 17, "servPct": 94.7, "pts": 195, "digs": 204, "dPerS": 2.6, "dPerM": 9.7, "assists": 12, "astPerS": 0.2, "receptions": 287, "rPerS": 3.7, "rPerM": 13.7, "year": "Jr.", "jersey": "2", "position": "DS"}, "2026": {"sp": 79, "kills": 1, "kPerS": 0.0, "sa": 338, "se": 23, "servPct": 93.2, "pts": 187, "digs": 219, "dPerS": 2.8, "dPerM": 9.5, "assists": 38, "astPerS": 0.5, "receptions": 184, "rPerS": 2.3, "rPerM": 8.0, "year": "Sr.", "jersey": "2", "position": "DS"}}, "totals": {"sp": 202, "kills": 3, "kPerS": 0.01, "sa": 766, "se": 55, "servPct": 92.8, "pts": 437, "digs": 458, "dPerS": 2.27, "assists": 56, "astPerS": 0.28, "receptions": 507, "rPerS": 2.51}, "status": "graduated"}, "name:genevievealbuja": {"careerKey": "name:genevievealbuja", "fullName": "Genevieve Albuja", "firstName": "Genevieve", "lastName": "Albuja", "jersey": "", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/gg-albuja/?careerid=g6hbmckcp16j3", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 82, "kills": 1, "kPerS": 0.0, "sa": 213, "se": 27, "servPct": 87.3, "pts": 124, "digs": 133, "dPerS": 1.6, "dPerM": 5.8, "assists": 0, "astPerS": 0.0, "receptions": 171, "rPerS": 2.1, "rPerM": 7.4, "year": "Jr.", "jersey": "", "position": "DS"}, "2024": {"sp": 72, "kills": 1, "kPerS": 0.0, "sa": 350, "se": 43, "servPct": 87.7, "pts": 211, "digs": 148, "dPerS": 2.1, "dPerM": 6.7, "assists": 6, "astPerS": 0.1, "receptions": 186, "rPerS": 2.6, "rPerM": 8.5, "year": "Sr.", "jersey": "", "position": "DS"}}, "totals": {"sp": 154, "kills": 2, "kPerS": 0.01, "sa": 563, "se": 70, "servPct": 87.6, "pts": 335, "digs": 281, "dPerS": 1.82, "assists": 6, "astPerS": 0.04, "receptions": 357, "rPerS": 2.32}, "status": "graduated"}, "name:emmeboyer": {"careerKey": "name:emmeboyer", "fullName": "Emme Boyer", "firstName": "Emme", "lastName": "Boyer", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/emme-boyer/?careerid=eufrlei9kj5bb", "latestSeason": "2025", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024", "2025"], "bySeason": {"2023": {"sp": 22, "kills": 10, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 5, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.3, "year": "So.", "jersey": "", "position": "RS"}, "2024": {"sp": 63, "kills": 97, "kPerS": 1.5, "sa": 0, "se": 0, "pts": 0, "digs": 11, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 24, "rPerS": 0.4, "rPerM": 1.1, "year": "Jr.", "jersey": "", "position": "OH"}, "2025": {"sp": 46, "kills": 71, "kPerS": 1.5, "sa": 79, "se": 13, "servPct": 83.5, "pts": 41, "digs": 5, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 131, "kills": 178, "kPerS": 1.36, "sa": 79, "se": 13, "servPct": 83.5, "pts": 41, "digs": 21, "dPerS": 0.16, "assists": 0, "astPerS": 0.0, "receptions": 28, "rPerS": 0.21}, "status": "graduated"}, "name:abbydennison": {"careerKey": "name:abbydennison", "fullName": "Abby Dennison", "firstName": "Abby", "lastName": "Dennison", "jersey": "", "position": "RS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/abby-dennison/?careerid=ut95ojgnam355", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 66, "kills": 33, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 26, "dPerS": 0.4, "dPerM": 1.3, "assists": 0, "astPerS": 0.0, "receptions": 13, "rPerS": 0.2, "rPerM": 0.7, "year": "Jr.", "jersey": "", "position": "RS"}, "2024": {"sp": 61, "kills": 26, "kPerS": 0.4, "sa": 7, "se": 0, "servPct": 100.0, "pts": 4, "digs": 9, "dPerS": 0.1, "dPerM": 0.4, "assists": 3, "astPerS": 0.0, "receptions": 3, "rPerS": 0.0, "rPerM": 0.1, "year": "Sr.", "jersey": "", "position": "RS"}}, "totals": {"sp": 127, "kills": 59, "kPerS": 0.46, "sa": 7, "se": 0, "servPct": 100.0, "pts": 4, "digs": 35, "dPerS": 0.28, "assists": 3, "astPerS": 0.02, "receptions": 16, "rPerS": 0.13}, "status": "graduated"}, "name:leahfowke": {"careerKey": "name:leahfowke", "fullName": "Leah Fowke", "firstName": "Leah", "lastName": "Fowke", "jersey": "", "position": "S", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leah-fowke/?careerid=lom2pqi2kurvf", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 82, "kills": 30, "kPerS": 0.4, "sa": 361, "se": 47, "servPct": 87.0, "pts": 224, "digs": 136, "dPerS": 1.7, "dPerM": 5.9, "assists": 625, "astPerS": 7.6, "receptions": 2, "rPerS": 0.0, "rPerM": 0.1, "year": "Jr.", "jersey": "", "position": "S"}, "2024": {"sp": 72, "kills": 52, "kPerS": 0.7, "sa": 269, "se": 35, "servPct": 87.0, "pts": 158, "digs": 121, "dPerS": 1.7, "dPerM": 5.5, "assists": 550, "astPerS": 7.6, "receptions": 9, "rPerS": 0.1, "rPerM": 0.4, "year": "Sr.", "jersey": "", "position": "S"}}, "totals": {"sp": 154, "kills": 82, "kPerS": 0.53, "sa": 630, "se": 82, "servPct": 87.0, "pts": 382, "digs": 257, "dPerS": 1.67, "assists": 1175, "astPerS": 7.63, "receptions": 11, "rPerS": 0.07}, "status": "graduated"}, "name:gracegentile": {"careerKey": "name:gracegentile", "fullName": "Grace Gentile", "firstName": "Grace", "lastName": "Gentile", "jersey": "", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/grace-gentile/?careerid=9590etrinbe77", "latestSeason": "2023", "latestYear": "Sr.", "seasonsPlayed": ["2023"], "bySeason": {"2023": {"sp": 83, "kills": 2, "kPerS": 0.0, "sa": 327, "se": 46, "servPct": 85.9, "pts": 179, "digs": 315, "dPerS": 3.8, "dPerM": 13.7, "assists": 16, "astPerS": 0.2, "receptions": 374, "rPerS": 4.5, "rPerM": 16.3, "year": "Sr.", "jersey": "", "position": "DS"}}, "totals": {"sp": 83, "kills": 2, "kPerS": 0.02, "sa": 327, "se": 46, "servPct": 85.9, "pts": 179, "digs": 315, "dPerS": 3.8, "assists": 16, "astPerS": 0.19, "receptions": 374, "rPerS": 4.51}, "status": "graduated"}, "name:carolinehigonenq": {"careerKey": "name:carolinehigonenq", "fullName": "Caroline Higonenq", "firstName": "Caroline", "lastName": "Higonenq", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/caroline-higonenq/?careerid=81squioi0pv00", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 11, "kills": 6, "kPerS": 0.5, "sa": 0, "se": 0, "pts": 0, "digs": 7, "dPerS": 0.6, "dPerM": 1.8, "assists": 0, "astPerS": 0.0, "receptions": 14, "rPerS": 1.3, "rPerM": 3.5, "year": "Jr.", "jersey": "", "position": "OH"}, "2024": {"sp": 57, "kills": 148, "kPerS": 2.6, "sa": 163, "se": 23, "servPct": 85.9, "pts": 85, "digs": 130, "dPerS": 2.3, "dPerM": 7.2, "assists": 2, "astPerS": 0.0, "receptions": 135, "rPerS": 2.4, "rPerM": 7.5, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 68, "kills": 154, "kPerS": 2.26, "sa": 163, "se": 23, "servPct": 85.9, "pts": 85, "digs": 137, "dPerS": 2.01, "assists": 2, "astPerS": 0.03, "receptions": 149, "rPerS": 2.19}, "status": "graduated"}, "name:alexhoman": {"careerKey": "name:alexhoman", "fullName": "Alex Homan", "firstName": "Alex", "lastName": "Homan", "jersey": "", "position": "S", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alex-homan/?careerid=pqdlc23vmlpqa", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 55, "kills": 1, "kPerS": 0.0, "sa": 133, "se": 16, "servPct": 88.0, "pts": 69, "digs": 17, "dPerS": 0.3, "dPerM": 0.9, "assists": 10, "astPerS": 0.2, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1, "year": "Jr.", "jersey": "", "position": "S"}, "2024": {"sp": 68, "kills": 1, "kPerS": 0.0, "sa": 185, "se": 18, "servPct": 90.3, "pts": 104, "digs": 102, "dPerS": 1.5, "dPerM": 4.6, "assists": 30, "astPerS": 0.4, "receptions": 120, "rPerS": 1.8, "rPerM": 5.5, "year": "Sr.", "jersey": "", "position": "S"}}, "totals": {"sp": 123, "kills": 2, "kPerS": 0.02, "sa": 318, "se": 34, "servPct": 89.3, "pts": 173, "digs": 119, "dPerS": 0.97, "assists": 40, "astPerS": 0.33, "receptions": 121, "rPerS": 0.98}, "status": "graduated"}, "name:sadiejaggers": {"careerKey": "name:sadiejaggers", "fullName": "Sadie Jaggers", "firstName": "Sadie", "lastName": "Jaggers", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-jaggers/?careerid=ig57vfb555rn7", "latestSeason": "2023", "latestYear": "Sr.", "seasonsPlayed": ["2023"], "bySeason": {"2023": {"sp": 83, "kills": 312, "kPerS": 3.8, "sa": 257, "se": 18, "servPct": 93.0, "pts": 132, "digs": 145, "dPerS": 1.7, "dPerM": 6.3, "assists": 2, "astPerS": 0.0, "receptions": 170, "rPerS": 2.0, "rPerM": 7.4, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 83, "kills": 312, "kPerS": 3.76, "sa": 257, "se": 18, "servPct": 93.0, "pts": 132, "digs": 145, "dPerS": 1.75, "assists": 2, "astPerS": 0.02, "receptions": 170, "rPerS": 2.05}, "status": "graduated"}, "name:manonmarchais": {"careerKey": "name:manonmarchais", "fullName": "Manon Marchais", "firstName": "Manon", "lastName": "Marchais", "jersey": "", "position": "RS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/manon-marchais/?careerid=8697h8pcimuee", "latestSeason": "2023", "latestYear": "Sr.", "seasonsPlayed": ["2023"], "bySeason": {"2023": {"sp": 81, "kills": 111, "kPerS": 1.4, "sa": 41, "se": 6, "servPct": 85.4, "pts": 18, "digs": 27, "dPerS": 0.3, "dPerM": 1.2, "assists": 1, "astPerS": 0.0, "receptions": 50, "rPerS": 0.6, "rPerM": 2.2, "year": "Sr.", "jersey": "", "position": "RS"}}, "totals": {"sp": 81, "kills": 111, "kPerS": 1.37, "sa": 41, "se": 6, "servPct": 85.4, "pts": 18, "digs": 27, "dPerS": 0.33, "assists": 1, "astPerS": 0.01, "receptions": 50, "rPerS": 0.62}, "status": "graduated"}, "name:milananoessel": {"careerKey": "name:milananoessel", "fullName": "Milana Noessel", "firstName": "Milana", "lastName": "Noessel", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/milana-noessel/?careerid=2q3o2r0q0n3bb", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 8, "kills": 0, "kPerS": 0.0, "sa": 7, "se": 2, "servPct": 71.4, "pts": 4, "digs": 5, "dPerS": 0.6, "dPerM": 0.8, "assists": 1, "astPerS": 0.1, "receptions": 4, "rPerS": 0.5, "rPerM": 0.7, "year": "Jr.", "jersey": "", "position": "OH"}, "2024": {"sp": 7, "kills": 5, "kPerS": 0.7, "sa": 12, "se": 2, "servPct": 83.3, "pts": 6, "digs": 2, "dPerS": 0.3, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.1, "rPerM": 0.2, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 15, "kills": 5, "kPerS": 0.33, "sa": 19, "se": 4, "servPct": 78.9, "pts": 10, "digs": 7, "dPerS": 0.47, "assists": 1, "astPerS": 0.07, "receptions": 5, "rPerS": 0.33}, "status": "graduated"}, "name:sofiapapatsoris": {"careerKey": "name:sofiapapatsoris", "fullName": "Sofia Papatsoris", "firstName": "Sofia", "lastName": "Papatsoris", "jersey": "", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sofia-papatsoris/?careerid=dshb4n4nhndcc", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 64, "kills": 123, "kPerS": 1.9, "sa": 35, "se": 6, "servPct": 82.9, "pts": 19, "digs": 8, "dPerS": 0.1, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "Jr.", "jersey": "", "position": "MH"}, "2024": {"sp": 53, "kills": 123, "kPerS": 2.3, "sa": 55, "se": 4, "servPct": 92.7, "pts": 26, "digs": 22, "dPerS": 0.4, "dPerM": 1.2, "assists": 2, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "Sr.", "jersey": "", "position": "MH"}}, "totals": {"sp": 117, "kills": 246, "kPerS": 2.1, "sa": 90, "se": 10, "servPct": 88.9, "pts": 45, "digs": 30, "dPerS": 0.26, "assists": 2, "astPerS": 0.02, "receptions": 0, "rPerS": 0.0}, "status": "graduated"}, "name:avaperrotti": {"careerKey": "name:avaperrotti", "fullName": "Ava Perrotti", "firstName": "Ava", "lastName": "Perrotti", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ava-perrotti/?careerid=01npia6sa8ucc", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 24, "kills": 4, "kPerS": 0.2, "sa": 25, "se": 4, "servPct": 84.0, "pts": 11, "digs": 5, "dPerS": 0.2, "dPerM": 0.5, "assists": 2, "astPerS": 0.1, "receptions": 10, "rPerS": 0.4, "rPerM": 0.9, "year": "Jr.", "jersey": "", "position": "OH"}, "2024": {"sp": 9, "kills": 7, "kPerS": 0.8, "sa": 22, "se": 0, "servPct": 100.0, "pts": 17, "digs": 3, "dPerS": 0.3, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.7, "rPerM": 0.9, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 33, "kills": 11, "kPerS": 0.33, "sa": 47, "se": 4, "servPct": 91.5, "pts": 28, "digs": 8, "dPerS": 0.24, "assists": 2, "astPerS": 0.06, "receptions": 16, "rPerS": 0.48}, "status": "graduated"}, "name:maggieturner": {"careerKey": "name:maggieturner", "fullName": "Maggie Turner", "firstName": "Maggie", "lastName": "Turner", "jersey": "", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-turner/?careerid=r74sv5c1hcn44", "latestSeason": "2024", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024"], "bySeason": {"2023": {"sp": 83, "kills": 1, "kPerS": 0.0, "sa": 431, "se": 55, "servPct": 87.2, "pts": 270, "digs": 168, "dPerS": 2.0, "dPerM": 7.3, "assists": 4, "astPerS": 0.0, "receptions": 189, "rPerS": 2.3, "rPerM": 8.2, "year": "Jr.", "jersey": "", "position": "DS"}, "2024": {"sp": 73, "kills": 1, "kPerS": 0.0, "sa": 344, "se": 26, "servPct": 92.4, "pts": 218, "digs": 226, "dPerS": 3.1, "dPerM": 10.3, "assists": 17, "astPerS": 0.2, "receptions": 277, "rPerS": 3.8, "rPerM": 12.6, "year": "Sr.", "jersey": "", "position": "DS"}}, "totals": {"sp": 156, "kills": 2, "kPerS": 0.01, "sa": 775, "se": 81, "servPct": 89.5, "pts": 488, "digs": 394, "dPerS": 2.53, "assists": 21, "astPerS": 0.13, "receptions": 466, "rPerS": 2.99}, "status": "graduated"}, "name:sabinewenzel": {"careerKey": "name:sabinewenzel", "fullName": "Sabine Wenzel", "firstName": "Sabine", "lastName": "Wenzel", "jersey": "", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabine-wenzel/?careerid=up2d5a7sp73o8", "latestSeason": "2025", "latestYear": "Sr.", "seasonsPlayed": ["2023", "2024", "2025"], "bySeason": {"2023": {"sp": 83, "kills": 240, "kPerS": 2.9, "sa": 0, "se": 0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "So.", "jersey": "", "position": "MH"}, "2024": {"sp": 68, "kills": 257, "kPerS": 3.8, "sa": 1, "se": 0, "servPct": 100.0, "pts": 1, "digs": 4, "dPerS": 0.1, "dPerM": 0.2, "assists": 1, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "Jr.", "jersey": "", "position": "MH"}, "2025": {"sp": 76, "kills": 369, "kPerS": 4.9, "sa": 0, "se": 0, "pts": 0, "digs": 1, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "Sr.", "jersey": "", "position": "MH"}}, "totals": {"sp": 227, "kills": 866, "kPerS": 3.81, "sa": 1, "se": 0, "servPct": 100.0, "pts": 1, "digs": 5, "dPerS": 0.02, "assists": 1, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0}, "status": "graduated"}, "name:sadiesmith": {"careerKey": "name:sadiesmith", "fullName": "Sadie Smith", "firstName": "Sadie", "lastName": "Smith", "jersey": "6", "position": "S", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sadie-smith/?careerid=ou78uehu5deqa", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2024", "2025", "2026"], "bySeason": {"2024": {"sp": 8, "kills": 11, "kPerS": 1.4, "sa": 1, "se": 0, "servPct": 100.0, "pts": 0, "digs": 16, "dPerS": 2.0, "dPerM": 5.3, "assists": 2, "astPerS": 0.3, "receptions": 7, "rPerS": 0.9, "rPerM": 2.3, "year": "Fr.", "jersey": "6", "position": "S"}, "2025": {"sp": 78, "kills": 16, "kPerS": 0.2, "sa": 200, "se": 12, "servPct": 94.0, "pts": 100, "digs": 110, "dPerS": 1.4, "dPerM": 5.2, "assists": 555, "astPerS": 7.1, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "So.", "jersey": "6", "position": "S"}, "2026": {"sp": 78, "kills": 61, "kPerS": 0.8, "sa": 235, "se": 14, "servPct": 94.0, "pts": 128, "digs": 155, "dPerS": 2.0, "dPerM": 6.7, "assists": 608, "astPerS": 7.8, "receptions": 1, "rPerS": 0.0, "rPerM": 0.0, "year": "Jr.", "jersey": "6", "position": "S"}}, "totals": {"sp": 164, "kills": 88, "kPerS": 0.54, "sa": 436, "se": 26, "servPct": 94.0, "pts": 228, "digs": 281, "dPerS": 1.71, "assists": 1165, "astPerS": 7.1, "receptions": 8, "rPerS": 0.05}, "status": "returning"}, "name:maggieshoemaker": {"careerKey": "name:maggieshoemaker", "fullName": "Maggie Shoemaker", "firstName": "Maggie", "lastName": "Shoemaker", "jersey": "11", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/maggie-shoemaker/?careerid=ns2h4v49c0s44", "latestSeason": "2026", "latestYear": "Sr.", "seasonsPlayed": ["2024", "2025", "2026"], "bySeason": {"2024": {"sp": 28, "kills": 25, "kPerS": 0.9, "sa": 7, "se": 1, "servPct": 85.7, "pts": 3, "digs": 5, "dPerS": 0.2, "dPerM": 0.4, "assists": 1, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.3, "year": "So.", "jersey": "11", "position": "OH"}, "2025": {"sp": 37, "kills": 16, "kPerS": 0.4, "sa": 76, "se": 11, "servPct": 85.5, "pts": 35, "digs": 8, "dPerS": 0.2, "dPerM": 0.5, "assists": 0, "astPerS": 0.0, "receptions": 3, "rPerS": 0.1, "rPerM": 0.2, "year": "Jr.", "jersey": "11", "position": "MH"}, "2026": {"sp": 21, "kills": 24, "kPerS": 1.1, "sa": 24, "se": 5, "servPct": 79.2, "pts": 10, "digs": 4, "dPerS": 0.2, "dPerM": 0.3, "assists": 1, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.1, "year": "Sr.", "jersey": "11", "position": "MH"}}, "totals": {"sp": 86, "kills": 65, "kPerS": 0.76, "sa": 107, "se": 17, "servPct": 84.1, "pts": 48, "digs": 17, "dPerS": 0.2, "assists": 2, "astPerS": 0.02, "receptions": 7, "rPerS": 0.08}, "status": "graduated"}, "name:ellafriedlaender": {"careerKey": "name:ellafriedlaender", "fullName": "Ella Friedlaender", "firstName": "Ella", "lastName": "Friedlaender", "jersey": "14", "position": "RS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/ella-friedlaender/?careerid=8pgen0ffa8jo8", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2024", "2025", "2026"], "bySeason": {"2024": {"sp": 18, "kills": 15, "kPerS": 0.8, "sa": 0, "se": 0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 1, "rPerS": 0.1, "rPerM": 0.1, "year": "Fr.", "jersey": "14", "position": "RS"}, "2025": {"sp": 60, "kills": 66, "kPerS": 1.1, "sa": 8, "se": 1, "servPct": 87.5, "pts": 2, "digs": 6, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 21, "rPerS": 0.4, "rPerM": 1.0, "year": "So.", "jersey": "14", "position": "RS"}, "2026": {"year": "Jr.", "jersey": "14", "position": "RS"}}, "totals": {"sp": 78, "kills": 81, "kPerS": 1.04, "sa": 8, "se": 1, "servPct": 87.5, "pts": 2, "digs": 6, "dPerS": 0.08, "assists": 0, "astPerS": 0.0, "receptions": 22, "rPerS": 0.28}, "status": "returning"}, "name:elisemarchais": {"careerKey": "name:elisemarchais", "fullName": "Elise Marchais", "firstName": "Elise", "lastName": "Marchais", "jersey": "15", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/elise-marchais/?careerid=d58qmr3ee55ee", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2024", "2025", "2026"], "bySeason": {"2024": {"sp": 15, "kills": 9, "kPerS": 0.6, "sa": 20, "se": 3, "servPct": 85.0, "pts": 15, "digs": 10, "dPerS": 0.7, "dPerM": 1.1, "assists": 0, "astPerS": 0.0, "receptions": 10, "rPerS": 0.7, "rPerM": 1.1, "year": "Fr.", "jersey": "15", "position": "OH"}, "2025": {"sp": 73, "kills": 82, "kPerS": 1.1, "sa": 18, "se": 4, "servPct": 77.8, "pts": 11, "digs": 29, "dPerS": 0.4, "dPerM": 1.4, "assists": 2, "astPerS": 0.0, "receptions": 53, "rPerS": 0.7, "rPerM": 2.5, "year": "So.", "jersey": "15", "position": "OH"}, "2026": {"sp": 78, "kills": 211, "kPerS": 2.7, "sa": 220, "se": 41, "servPct": 81.4, "pts": 126, "digs": 34, "dPerS": 0.4, "dPerM": 1.5, "assists": 4, "astPerS": 0.1, "receptions": 14, "rPerS": 0.2, "rPerM": 0.6, "year": "Jr.", "jersey": "15", "position": "MH"}}, "totals": {"sp": 166, "kills": 302, "kPerS": 1.82, "sa": 258, "se": 48, "servPct": 81.4, "pts": 152, "digs": 73, "dPerS": 0.44, "assists": 6, "astPerS": 0.04, "receptions": 77, "rPerS": 0.46}, "status": "returning"}, "name:adeleakland": {"careerKey": "name:adeleakland", "fullName": "Adele Akland", "firstName": "Adele", "lastName": "Akland", "jersey": "", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adele-akland/?careerid=2k7oj7p0ld8n7", "latestSeason": "2025", "latestYear": "Sr.", "seasonsPlayed": ["2024", "2025"], "bySeason": {"2024": {"sp": 43, "kills": 0, "kPerS": 0.0, "sa": 132, "se": 8, "servPct": 93.9, "pts": 75, "digs": 11, "dPerS": 0.3, "dPerM": 0.7, "assists": 0, "astPerS": 0.0, "receptions": 4, "rPerS": 0.1, "rPerM": 0.3, "year": "Jr.", "jersey": "", "position": "DS"}, "2025": {"sp": 20, "kills": 0, "kPerS": 0.0, "sa": 48, "se": 11, "servPct": 77.1, "pts": 25, "digs": 3, "dPerS": 0.2, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 7, "rPerS": 0.4, "rPerM": 0.6, "year": "Sr.", "jersey": "", "position": "DS"}}, "totals": {"sp": 63, "kills": 0, "kPerS": 0.0, "sa": 180, "se": 19, "servPct": 89.4, "pts": 100, "digs": 14, "dPerS": 0.22, "assists": 0, "astPerS": 0.0, "receptions": 11, "rPerS": 0.17}, "status": "graduated"}, "name:genoverlan": {"careerKey": "name:genoverlan", "fullName": "Gen Overlan", "firstName": "Gen", "lastName": "Overlan", "jersey": "1", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/gen-overlan/?careerid=usbe9h773vmbb", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 37, "kills": 0, "kPerS": 0.0, "sa": 114, "se": 10, "servPct": 91.2, "pts": 60, "digs": 50, "dPerS": 1.4, "dPerM": 4.5, "assists": 1, "astPerS": 0.0, "receptions": 76, "rPerS": 2.1, "rPerM": 6.9, "year": "So.", "jersey": "1", "position": "DS"}, "2026": {"sp": 79, "kills": 1, "kPerS": 0.0, "sa": 102, "se": 3, "servPct": 97.1, "pts": 57, "digs": 111, "dPerS": 1.4, "dPerM": 4.8, "assists": 14, "astPerS": 0.2, "receptions": 235, "rPerS": 3.0, "rPerM": 10.2, "year": "Jr.", "jersey": "1", "position": "DS"}}, "totals": {"sp": 116, "kills": 1, "kPerS": 0.01, "sa": 216, "se": 13, "servPct": 94.0, "pts": 117, "digs": 161, "dPerS": 1.39, "assists": 15, "astPerS": 0.13, "receptions": 311, "rPerS": 2.68}, "status": "returning"}, "name:kaylaton": {"careerKey": "name:kaylaton", "fullName": "Kayla Ton", "firstName": "Kayla", "lastName": "Ton", "jersey": "3", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/kayla-ton/?careerid=616a72c59cstd", "latestSeason": "2026", "latestYear": "Sr.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 3, "kills": 0, "kPerS": 0.0, "sa": 4, "se": 0, "servPct": 100.0, "pts": 4, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 2, "rPerS": 0.7, "rPerM": 0.7, "year": "Jr.", "jersey": "3", "position": "DS"}, "2026": {"sp": 14, "kills": 0, "kPerS": 0.0, "sa": 17, "se": 2, "servPct": 88.2, "pts": 5, "digs": 4, "dPerS": 0.3, "dPerM": 0.4, "assists": 0, "astPerS": 0.0, "receptions": 6, "rPerS": 0.4, "rPerM": 0.6, "year": "Sr.", "jersey": "3", "position": "DS"}}, "totals": {"sp": 17, "kills": 0, "kPerS": 0.0, "sa": 21, "se": 2, "servPct": 90.5, "pts": 9, "digs": 4, "dPerS": 0.24, "assists": 0, "astPerS": 0.0, "receptions": 8, "rPerS": 0.47}, "status": "graduated"}, "name:leilakiggundu": {"careerKey": "name:leilakiggundu", "fullName": "Leila Kiggundu", "firstName": "Leila", "lastName": "Kiggundu", "jersey": "4", "position": "S", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/leila-kiggundu/?careerid=5fv62em6hb533", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"year": "Fr.", "jersey": "4", "position": "S"}, "2026": {"sp": 10, "kills": 2, "kPerS": 0.2, "sa": 21, "se": 1, "servPct": 95.2, "pts": 15, "digs": 5, "dPerS": 0.5, "dPerM": 0.7, "assists": 19, "astPerS": 1.9, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "So.", "jersey": "4", "position": "S"}}, "totals": {"sp": 10, "kills": 2, "kPerS": 0.2, "sa": 21, "se": 1, "servPct": 95.2, "pts": 15, "digs": 5, "dPerS": 0.5, "assists": 19, "astPerS": 1.9, "receptions": 0, "rPerS": 0.0}, "status": "returning"}, "name:danidigiorgio": {"careerKey": "name:danidigiorgio", "fullName": "Daniella DiGiorgio", "firstName": "Daniella", "lastName": "DiGiorgio", "jersey": "7", "position": "DS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/dani-digiorgio/?careerid=k58rnbnp8gh55", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 77, "kills": 0, "kPerS": 0.0, "sa": 365, "se": 14, "servPct": 96.2, "pts": 237, "digs": 160, "dPerS": 2.1, "dPerM": 7.6, "assists": 1, "astPerS": 0.0, "receptions": 201, "rPerS": 2.6, "rPerM": 9.6, "year": "Fr.", "jersey": "7", "position": "DS"}, "2026": {"sp": 79, "kills": 6, "kPerS": 0.1, "sa": 314, "se": 32, "servPct": 89.8, "pts": 173, "digs": 165, "dPerS": 2.1, "dPerM": 7.2, "assists": 16, "astPerS": 0.2, "receptions": 159, "rPerS": 2.0, "rPerM": 6.9, "year": "So.", "jersey": "7", "position": "DS"}}, "totals": {"sp": 156, "kills": 6, "kPerS": 0.04, "sa": 679, "se": 46, "servPct": 93.2, "pts": 410, "digs": 325, "dPerS": 2.08, "assists": 17, "astPerS": 0.11, "receptions": 360, "rPerS": 2.31}, "status": "returning"}, "name:ameliejohnson": {"careerKey": "name:ameliejohnson", "fullName": "Amelie Johnson", "firstName": "Amelie", "lastName": "Johnson", "jersey": "8", "position": "RS", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/amelie-johnson/?careerid=bc8l1ropafb88", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 4, "kills": 1, "kPerS": 0.3, "sa": 1, "se": 1, "servPct": 0.0, "pts": 0, "digs": 0, "dPerS": 0.0, "dPerM": 0.0, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "Fr.", "jersey": "8", "position": "RS"}, "2026": {"sp": 79, "kills": 126, "kPerS": 1.6, "sa": 0, "se": 0, "pts": 0, "digs": 14, "dPerS": 0.2, "dPerM": 0.6, "assists": 2, "astPerS": 0.0, "receptions": 1, "rPerS": 0.0, "rPerM": 0.0, "year": "So.", "jersey": "8", "position": "RS"}}, "totals": {"sp": 83, "kills": 127, "kPerS": 1.53, "sa": 1, "se": 1, "servPct": 0.0, "pts": 0, "digs": 14, "dPerS": 0.17, "assists": 2, "astPerS": 0.02, "receptions": 1, "rPerS": 0.01}, "status": "returning"}, "name:adrianasantoriello": {"careerKey": "name:adrianasantoriello", "fullName": "Adriana Santoriello", "firstName": "Adriana", "lastName": "Santoriello", "jersey": "9", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/adriana-santoriello/?careerid=suiogvkm8ch88", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 77, "kills": 133, "kPerS": 1.7, "sa": 122, "se": 25, "servPct": 79.5, "pts": 70, "digs": 84, "dPerS": 1.1, "dPerM": 4.0, "assists": 5, "astPerS": 0.1, "receptions": 83, "rPerS": 1.1, "rPerM": 4.0, "year": "Fr.", "jersey": "9", "position": "OH"}, "2026": {"sp": 73, "kills": 214, "kPerS": 2.9, "sa": 234, "se": 44, "servPct": 81.2, "pts": 126, "digs": 95, "dPerS": 1.3, "dPerM": 4.5, "assists": 5, "astPerS": 0.1, "receptions": 203, "rPerS": 2.8, "rPerM": 9.7, "year": "So.", "jersey": "9", "position": "OH"}}, "totals": {"sp": 150, "kills": 347, "kPerS": 2.31, "sa": 356, "se": 69, "servPct": 80.6, "pts": 196, "digs": 179, "dPerS": 1.19, "assists": 10, "astPerS": 0.07, "receptions": 286, "rPerS": 1.91}, "status": "returning"}, "name:alisadautovic": {"careerKey": "name:alisadautovic", "fullName": "Alisa Dautovic", "firstName": "Alisa", "lastName": "Dautovic", "jersey": "10", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/alisa-dautovic/?careerid=d9qh0va24ikee", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 76, "kills": 23, "kPerS": 0.3, "sa": 315, "se": 23, "servPct": 92.7, "pts": 191, "digs": 95, "dPerS": 1.3, "dPerM": 4.5, "assists": 1, "astPerS": 0.0, "receptions": 229, "rPerS": 3.0, "rPerM": 10.9, "year": "Fr.", "jersey": "10", "position": "OH"}, "2026": {"sp": 72, "kills": 126, "kPerS": 1.8, "sa": 265, "se": 23, "servPct": 91.3, "pts": 166, "digs": 86, "dPerS": 1.2, "dPerM": 3.9, "assists": 9, "astPerS": 0.1, "receptions": 161, "rPerS": 2.2, "rPerM": 7.3, "year": "So.", "jersey": "10", "position": "OH"}}, "totals": {"sp": 148, "kills": 149, "kPerS": 1.01, "sa": 580, "se": 46, "servPct": 92.1, "pts": 357, "digs": 181, "dPerS": 1.22, "assists": 10, "astPerS": 0.07, "receptions": 390, "rPerS": 2.64}, "status": "returning"}, "name:sabrinamcart": {"careerKey": "name:sabrinamcart", "fullName": "Sabrina McArt", "firstName": "Sabrina", "lastName": "McArt", "jersey": "13", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/sabrina-mcart/?careerid=ninaliut7fbue", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2025", "2026"], "bySeason": {"2025": {"sp": 15, "kills": 15, "kPerS": 1.0, "sa": 3, "se": 1, "servPct": 66.7, "pts": 0, "digs": 2, "dPerS": 0.1, "dPerM": 0.2, "assists": 0, "astPerS": 0.0, "receptions": 2, "rPerS": 0.1, "rPerM": 0.2, "year": "So.", "jersey": "13", "position": "MH"}, "2026": {"sp": 67, "kills": 90, "kPerS": 1.3, "sa": 16, "se": 4, "servPct": 75.0, "pts": 7, "digs": 6, "dPerS": 0.1, "dPerM": 0.3, "assists": 2, "astPerS": 0.0, "receptions": 13, "rPerS": 0.2, "rPerM": 0.6, "year": "Jr.", "jersey": "13", "position": "MH"}}, "totals": {"sp": 82, "kills": 105, "kPerS": 1.28, "sa": 19, "se": 5, "servPct": 73.7, "pts": 7, "digs": 8, "dPerS": 0.1, "assists": 2, "astPerS": 0.02, "receptions": 15, "rPerS": 0.18}, "status": "returning"}, "name:julietchevalier": {"careerKey": "name:julietchevalier", "fullName": "Juliet Chevalier", "firstName": "Juliet", "lastName": "Chevalier", "jersey": "", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/juliet-chevalier/?careerid=t77toc0uv1mvf", "latestSeason": "2025", "latestYear": "Sr.", "seasonsPlayed": ["2025"], "bySeason": {"2025": {"sp": 13, "kills": 8, "kPerS": 0.6, "sa": 17, "se": 1, "servPct": 94.1, "pts": 8, "digs": 4, "dPerS": 0.3, "dPerM": 0.4, "assists": 1, "astPerS": 0.1, "receptions": 10, "rPerS": 0.8, "rPerM": 1.1, "year": "Sr.", "jersey": "", "position": "OH"}}, "totals": {"sp": 13, "kills": 8, "kPerS": 0.62, "sa": 17, "se": 1, "servPct": 94.1, "pts": 8, "digs": 4, "dPerS": 0.31, "assists": 1, "astPerS": 0.08, "receptions": 10, "rPerS": 0.77}, "status": "graduated"}, "name:miasasso": {"careerKey": "name:miasasso", "fullName": "Mia Sasso", "firstName": "Mia", "lastName": "Sasso", "jersey": "12", "position": "OH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/mia-sasso/?careerid=smqsr9khrn244", "latestSeason": "2026", "latestYear": "Jr.", "seasonsPlayed": ["2026"], "bySeason": {"2026": {"sp": 10, "kills": 0, "kPerS": 0.0, "sa": 12, "se": 2, "servPct": 83.3, "pts": 8, "digs": 3, "dPerS": 0.3, "dPerM": 0.4, "assists": 1, "astPerS": 0.1, "receptions": 4, "rPerS": 0.4, "rPerM": 0.6, "year": "Jr.", "jersey": "12", "position": "OH"}}, "totals": {"sp": 10, "kills": 0, "kPerS": 0.0, "sa": 12, "se": 2, "servPct": 83.3, "pts": 8, "digs": 3, "dPerS": 0.3, "assists": 1, "astPerS": 0.1, "receptions": 4, "rPerS": 0.4}, "status": "returning"}, "name:lorenacontin": {"careerKey": "name:lorenacontin", "fullName": "Lorena Contin", "firstName": "Lorena", "lastName": "Contin", "jersey": "16", "position": "MH", "profileUrl": "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/athletes/lorena-contin/?careerid=2ll60p1sida55", "latestSeason": "2026", "latestYear": "So.", "seasonsPlayed": ["2026"], "bySeason": {"2026": {"sp": 24, "kills": 20, "kPerS": 0.8, "sa": 14, "se": 3, "servPct": 78.6, "pts": 7, "digs": 3, "dPerS": 0.1, "dPerM": 0.3, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0, "rPerM": 0.0, "year": "So.", "jersey": "16", "position": "MH"}}, "totals": {"sp": 24, "kills": 20, "kPerS": 0.83, "sa": 14, "se": 3, "servPct": 78.6, "pts": 7, "digs": 3, "dPerS": 0.12, "assists": 0, "astPerS": 0.0, "receptions": 0, "rPerS": 0.0}, "status": "returning"}}};
+
+const SafeStorage = {
+  getItem: function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  setItem: function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+let VB_DATA = VOLLEYBALL_STATS;
+let selectedSeason = (VB_DATA && VB_DATA.activeSeason) || '2026';
+let selectedChartCat = 'kills';
+let selectedFilter = 'all';
+let searchQuery = '';
+let activeModalCareerKey = null;
+let activeModalMetric = 'kills';
+
+const YEAR_COLORS = {
+  '2023': 'var(--yr-2023)',
+  '2024': 'var(--yr-2024)',
+  '2025': 'var(--yr-2025)',
+  '2026': 'var(--yr-2026)'
+};
+
+const CAT_META = {
+  kills: { label: 'Kills', short: 'K', unit: 'Kills' },
+  digs: { label: 'Digs', short: 'D', unit: 'Digs' },
+  receptions: { label: 'Serve-Receive', short: 'R', unit: 'Receptions' },
+  pts: { label: 'Service Points', short: 'PTS', unit: 'Points' },
+  assists: { label: 'Assists', short: 'Ast', unit: 'Assists' }
+};
+
+const PLAYER_METRICS = [
+  { key: 'kills', label: 'Kills', isFloat: false },
+  { key: 'kPerS', label: 'K/S', isFloat: true },
+  { key: 'digs', label: 'Digs', isFloat: false },
+  { key: 'dPerS', label: 'D/S', isFloat: true },
+  { key: 'receptions', label: 'Receptions', isFloat: false },
+  { key: 'rPerS', label: 'R/S', isFloat: true },
+  { key: 'pts', label: 'Service Pts', isFloat: false },
+  { key: 'servPct', label: 'Serve %', isFloat: true, suffix: '%' },
+  { key: 'assists', label: 'Assists', isFloat: false }
+];
+
+/* Theme Toggle synced with MHS main app */
+const themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme(pref) {
+  const effective = (pref === 'light' || pref === 'dark')
+    ? pref
+    : (themeMedia && !themeMedia.matches ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', effective);
+  const icon = document.getElementById('theme-icon');
+  const lbl = document.getElementById('theme-label');
+  if (pref === 'light') { icon.textContent = '☀️'; lbl.textContent = 'Light'; }
+  else if (pref === 'dark') { icon.textContent = '🌙'; lbl.textContent = 'Dark'; }
+  else { icon.textContent = '💻'; lbl.textContent = 'Auto'; }
+}
+
+document.getElementById('theme-toggle').addEventListener('click', function() {
+  const cur = SafeStorage.getItem('mhs_theme_preference') || 'auto';
+  const next = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
+  SafeStorage.setItem('mhs_theme_preference', next);
+  applyTheme(next);
+});
+
+if (themeMedia && themeMedia.addEventListener) {
+  themeMedia.addEventListener('change', function() {
+    if ((SafeStorage.getItem('mhs_theme_preference') || 'auto') === 'auto') {
+      applyTheme('auto');
+    }
+  });
+}
+applyTheme(SafeStorage.getItem('mhs_theme_preference') || 'auto');
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmtNum(v, decimals) {
+  if (v == null || Number.isNaN(v)) return '—';
+  return decimals ? Number(v).toFixed(decimals) : Number(v).toLocaleString();
+}
+
+function deltaBadgeHtml(curr, prev, isPct) {
+  if (prev == null || prev === 0 || curr == null) return '';
+  const diff = isPct ? (curr - prev) : (((curr - prev) / prev) * 100);
+  const rounded = Math.round(diff * 10) / 10;
+  if (Math.abs(rounded) < 0.1) return '<span class="delta-badge delta-flat">0%</span>';
+  const cls = rounded > 0 ? 'delta-up' : 'delta-down';
+  const sign = rounded > 0 ? '+' : '';
+  const suffix = isPct ? ' pts' : '%';
+  return `<span class="delta-badge ${cls}">${sign}${rounded}${suffix}</span>`;
+}
+
+/* Season Switcher */
+function renderSeasonSwitcher() {
+  const sw = document.getElementById('season-switcher');
+  const order = (VB_DATA.seasonsOrder || []).slice().reverse();
+  let html = '';
+  for (const sk of order) {
+    html += `<button type="button" class="seg-btn ${selectedSeason === sk ? 'active' : ''}" role="tab" aria-selected="${selectedSeason === sk}" data-season="${sk}">${sk}</button>`;
+  }
+  html += `<button type="button" class="seg-btn ${selectedSeason === 'all' ? 'active' : ''}" role="tab" aria-selected="${selectedSeason === 'all'}" data-season="all">4-Yr Career</button>`;
+  sw.innerHTML = html;
+  sw.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedSeason = btn.dataset.season;
+      renderAll();
+    });
+  });
+}
+
+/* Aggregate all-time combined totals */
+function getCombinedTotals() {
+  const order = VB_DATA.seasonsOrder || [];
+  let w = 0, l = 0, sp = 0, k = 0, sa = 0, se = 0, pts = 0, d = 0, ast = 0, r = 0;
+  for (const sk of order) {
+    const s = VB_DATA.seasons[sk];
+    if (!s) continue;
+    const m = (s.record || '').match(/^(\d+)-(\d+)/);
+    if (m) { w += parseInt(m[1], 10); l += parseInt(m[2], 10); }
+    const t = s.teamTotals || {};
+    sp += t.setsPlayed || 0;
+    k += t.kills || 0;
+    sa += t.sa || 0;
+    se += t.se || 0;
+    pts += t.pts || 0;
+    d += t.digs || 0;
+    ast += t.assists || 0;
+    r += t.receptions || 0;
+  }
+  return {
+    record: (w + l > 0) ? `${w}-${l}` : '',
+    setsPlayed: sp,
+    kills: k,
+    kPerS: sp ? +(k / sp).toFixed(2) : 0,
+    sa, se,
+    servPct: sa ? +(((sa - se) / sa) * 100).toFixed(1) : 0,
+    pts,
+    digs: d,
+    dPerS: sp ? +(d / sp).toFixed(2) : 0,
+    assists: ast,
+    astPerS: sp ? +(ast / sp).toFixed(2) : 0,
+    receptions: r,
+    rPerS: sp ? +(r / sp).toFixed(2) : 0,
+    rosterCount: Object.keys(VB_DATA.careers || {}).length
+  };
+}
+
+function renderKPIs() {
+  const statusEl = document.getElementById('season-status');
+  const gridEl = document.getElementById('kpi-grid');
+  const order = VB_DATA.seasonsOrder || [];
+
+  let totals, prevTotals = null, record = '', subtitle = '';
+  if (selectedSeason === 'all') {
+    totals = getCombinedTotals();
+    record = totals.record;
+    subtitle = `${order[0]}–${order[order.length - 1]} Combined &bull; ${totals.rosterCount} Varsity Athletes`;
+  } else {
+    const s = VB_DATA.seasons[selectedSeason];
+    totals = s.teamTotals;
+    record = s.record || '';
+    const idx = order.indexOf(selectedSeason);
+    if (idx > 0 && VB_DATA.seasons[order[idx - 1]]) {
+      prevTotals = VB_DATA.seasons[order[idx - 1]].teamTotals;
+    }
+    subtitle = `${s.label} &bull; ${totals.rosterCount} Players &bull; ${totals.setsPlayed} Sets`;
+  }
+
+  statusEl.innerHTML = `${record ? `<span class="record-pill">🏐 ${escapeHtml(record)}</span>` : ''}<span>${subtitle}</span>`;
+
+  gridEl.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Attacking</div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">${fmtNum(totals.kills)}</span>
+        ${prevTotals ? deltaBadgeHtml(totals.kills, prevTotals.kills, false) : ''}
+      </div>
+      <div class="kpi-sub">${fmtNum(totals.kPerS, 2)} K/S &bull; ${fmtNum(totals.assists)} Ast</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Serving</div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">${fmtNum(totals.servPct, 1)}%</span>
+        ${prevTotals ? deltaBadgeHtml(totals.servPct, prevTotals.servPct, true) : ''}
+      </div>
+      <div class="kpi-sub">${fmtNum(totals.pts)} PTS &bull; ${fmtNum(totals.sa)} SA (${fmtNum(totals.se)} SE)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Defense (Digs)</div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">${fmtNum(totals.digs)}</span>
+        ${prevTotals ? deltaBadgeHtml(totals.digs, prevTotals.digs, false) : ''}
+      </div>
+      <div class="kpi-sub">${fmtNum(totals.dPerS, 2)} D/S across ${fmtNum(totals.setsPlayed)} sets</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Serve-Receive</div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">${fmtNum(totals.receptions)}</span>
+        ${prevTotals ? deltaBadgeHtml(totals.receptions, prevTotals.receptions, false) : ''}
+      </div>
+      <div class="kpi-sub">${fmtNum(totals.rPerS, 2)} R/S &bull; ${fmtNum(totals.astPerS, 2)} Ast/S</div>
+    </div>
+  `;
+}
+
+/* Returning Core vs Departing Seniors (shown on active season) */
+function renderRetention() {
+  const card = document.getElementById('retention-card');
+  if (selectedSeason !== VB_DATA.activeSeason) {
+    card.style.display = 'none';
+    return;
+  }
+  const s = VB_DATA.seasons[selectedSeason];
+  if (!s) { card.style.display = 'none'; return; }
+
+  const returning = s.players.filter(p => p.year !== 'Sr.');
+  const seniors = s.players.filter(p => p.year === 'Sr.');
+  const seniorNames = seniors.map(p => p.fullName).join(', ');
+  document.getElementById('retention-subtitle').textContent =
+    `${returning.length} returning athletes vs. ${seniors.length} graduating senior${seniors.length === 1 ? '' : 's'} (${seniorNames || 'None'})`;
+
+  const metrics = [
+    { key: 'kills', label: 'Kills Returning' },
+    { key: 'digs', label: 'Digs Returning' },
+    { key: 'receptions', label: 'Receptions Returning' },
+    { key: 'pts', label: 'Service Pts Returning' }
+  ];
+
+  const html = metrics.map(m => {
+    const retVal = returning.reduce((acc, p) => acc + (p.stats[m.key] || 0), 0);
+    const senVal = seniors.reduce((acc, p) => acc + (p.stats[m.key] || 0), 0);
+    const tot = retVal + senVal;
+    const pct = tot > 0 ? Math.round((retVal / tot) * 100) : 0;
+    return `
+      <div class="ret-item">
+        <div class="ret-top">
+          <span>${m.label}</span>
+          <span class="ret-pct">${pct}%</span>
+        </div>
+        <div class="ret-bar"><div class="ret-bar-fill" style="width:${pct}%"></div></div>
+        <div class="ret-meta">${fmtNum(retVal)} returning &bull; ${fmtNum(senVal)} departing</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('retention-grid').innerHTML = html;
+  card.style.display = '';
+}
+
+/* Multi-Year Grouped Bar Chart (Inline SVG) */
+function renderMultiYearChart() {
+  const order = VB_DATA.seasonsOrder || [];
+  const cat = selectedChartCat;
+  const meta = CAT_META[cat];
+  document.getElementById('chart-title').textContent = `Multi-Year ${meta.label} (${order[0]}–${order[order.length - 1]})`;
+
+  document.getElementById('chart-legend').innerHTML = order.map(sk =>
+    `<span class="legend-item"><span class="legend-dot" style="background:${YEAR_COLORS[sk] || 'var(--accent-sky)'}"></span>${sk}</span>`
+  ).join('');
+
+  // Pick top 8 athletes by career total in this category (prioritizing recent/multi-year contributors)
+  const careers = Object.values(VB_DATA.careers || {})
+    .filter(c => (c.totals[cat] || 0) > 0)
+    .sort((a, b) => (b.totals[cat] || 0) - (a.totals[cat] || 0))
+    .slice(0, 8);
+
+  const wrap = document.getElementById('chart-wrap');
+  if (!careers.length) {
+    wrap.innerHTML = '<p class="card-subtitle">No recorded stats for this category.</p>';
+    return;
+  }
+
+  let maxVal = 1;
+  for (const c of careers) {
+    for (const sk of order) {
+      const v = (c.bySeason[sk] && c.bySeason[sk][cat]) || 0;
+      if (v > maxVal) maxVal = v;
+    }
+  }
+  const niceMax = Math.ceil(maxVal / 10) * 10 || 10;
+
+  const W = 820, H = 265;
+  const padL = 42, padR = 16, padT = 22, padB = 56;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const groupW = plotW / careers.length;
+  const barW = Math.min(18, (groupW - 18) / order.length);
+  const barGap = 3;
+
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Multi-year ${meta.label} comparison chart">`;
+
+  // Horizontal grid lines
+  for (let i = 0; i <= 4; i++) {
+    const val = Math.round((niceMax * i) / 4);
+    const y = padT + plotH - (plotH * i) / 4;
+    svg += `<line class="chart-grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" />`;
+    svg += `<text class="chart-axis-text" x="${padL - 8}" y="${y + 4}" text-anchor="end">${val}</text>`;
+  }
+
+  careers.forEach((c, gi) => {
+    const cx = padL + gi * groupW + groupW / 2;
+    const totalBarsW = order.length * barW + (order.length - 1) * barGap;
+    const startX = cx - totalBarsW / 2;
+    const shortName = c.lastName || c.fullName;
+
+    svg += `<g class="chart-bar-group" data-career="${escapeHtml(c.careerKey)}" tabindex="0" role="button" aria-label="View ${escapeHtml(c.fullName)} performance profile">`;
+    order.forEach((sk, si) => {
+      const val = (c.bySeason[sk] && c.bySeason[sk][cat]) || 0;
+      const h = val > 0 ? Math.max(3, (val / niceMax) * plotH) : 0;
+      const x = startX + si * (barW + barGap);
+      const y = padT + plotH - h;
+      if (val > 0) {
+        svg += `<rect class="chart-bar-rect" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${YEAR_COLORS[sk] || 'var(--accent-sky)'}"><title>${escapeHtml(c.fullName)} (${sk}): ${val} ${meta.unit}</title></rect>`;
+        if (val >= niceMax * 0.14) {
+          svg += `<text class="chart-val-text" x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle">${val}</text>`;
+        }
+      }
+    });
+
+    svg += `<text class="chart-axis-text" x="${cx.toFixed(1)}" y="${H - 30}" text-anchor="middle">${escapeHtml(shortName)}</text>`;
+    svg += `<text class="chart-axis-text" x="${cx.toFixed(1)}" y="${H - 15}" text-anchor="middle" style="opacity:0.65;font-size:9.5px">${c.seasonsPlayed.length} yr${c.seasonsPlayed.length > 1 ? 's' : ''}</text>`;
+    svg += `</g>`;
+  });
+
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+
+  wrap.querySelectorAll('.chart-bar-group').forEach(g => {
+    g.addEventListener('click', () => openPlayerModal(g.dataset.career));
+    g.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPlayerModal(g.dataset.career);
+      }
+    });
+  });
+}
+
+/* Skill Leader Cards */
+function renderLeaders() {
+  const isAll = selectedSeason === 'all';
+  document.getElementById('leaders-title').textContent = isAll ? '4-Year Career Leaders' : `${selectedSeason} Skill Leaders`;
+
+  const pool = isAll
+    ? Object.values(VB_DATA.careers || {}).map(c => ({
+        careerKey: c.careerKey,
+        fullName: c.fullName,
+        jersey: c.jersey,
+        stats: c.totals
+      }))
+    : (VB_DATA.seasons[selectedSeason]?.players || []).map(p => ({
+        careerKey: p.careerKey,
+        fullName: p.fullName,
+        jersey: p.jersey,
+        stats: p.stats
+      }));
+
+  const cards = [
+    { title: 'Kills / Set', unit: 'K/S', key: 'kPerS', decimals: 2, minSp: 10 },
+    { title: 'Digs / Set', unit: 'D/S', key: 'dPerS', decimals: 2, minSp: 10 },
+    { title: 'Serve-Receive / Set', unit: 'R/S', key: 'rPerS', decimals: 2, minSp: 10 },
+    { title: 'Service Points', unit: 'PTS', key: 'pts', decimals: 0, minSp: 1 },
+    { title: 'Serving Accuracy', unit: 'min 30 SA', key: 'servPct', decimals: 1, suffix: '%', minSa: 30 },
+    { title: 'Assists / Set', unit: 'Ast/S', key: 'astPerS', decimals: 2, minSp: 10 }
+  ];
+
+  const html = cards.map(cfg => {
+    const ranked = pool
+      .filter(p => {
+        const st = p.stats || {};
+        if (cfg.minSp && (st.sp || 0) < cfg.minSp) return false;
+        if (cfg.minSa && (st.sa || 0) < cfg.minSa) return false;
+        return st[cfg.key] != null && st[cfg.key] > 0;
+      })
+      .sort((a, b) => (b.stats[cfg.key] || 0) - (a.stats[cfg.key] || 0))
+      .slice(0, 5);
+
+    const maxV = ranked.length ? ranked[0].stats[cfg.key] : 1;
+    const rows = ranked.map(p => {
+      const val = p.stats[cfg.key];
+      const pct = cfg.key === 'servPct' ? Math.max(0, Math.min(100, val)) : Math.round((val / maxV) * 100);
+      return `
+        <button type="button" class="leader-row" data-career="${escapeHtml(p.careerKey)}">
+          <div class="leader-row-top">
+            <span class="leader-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)}</span>
+            <span class="leader-val">${fmtNum(val, cfg.decimals)}${cfg.suffix || ''}</span>
+          </div>
+          <div class="leader-track"><div class="leader-fill" style="width:${pct}%"></div></div>
+        </button>
+      `;
+    }).join('') || '<span class="card-subtitle">No qualifying data</span>';
+
+    return `
+      <div class="leader-card">
+        <h3 class="leader-card-title"><span>${cfg.title}</span><span class="leader-unit">${cfg.unit}</span></h3>
+        <div class="leader-list">${rows}</div>
+      </div>
+    `;
+  }).join('');
+
+  const grid = document.getElementById('leaders-grid');
+  grid.innerHTML = html;
+  grid.querySelectorAll('.leader-row').forEach(btn => {
+    btn.addEventListener('click', () => openPlayerModal(btn.dataset.career));
+  });
+}
+
+/* Roster Table Rendering + Sortable Table (modern-web-guidance) */
+const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+let currentSortCol = 2; // Default sort by Kills
+let currentSortDir = 'descending';
+
+function getFilteredRowsData() {
+  const isAll = selectedSeason === 'all';
+  const careers = VB_DATA.careers || {};
+  let list;
+  if (isAll) {
+    list = Object.values(careers).map(c => ({
+      careerKey: c.careerKey,
+      fullName: c.fullName,
+      jersey: c.jersey,
+      position: c.position,
+      year: c.latestYear,
+      status: c.status,
+      seasonsCount: c.seasonsPlayed.length,
+      stats: c.totals
+    }));
+  } else {
+    const s = VB_DATA.seasons[selectedSeason];
+    list = (s?.players || []).map(p => {
+      const c = careers[p.careerKey] || {};
+      return {
+        careerKey: p.careerKey,
+        fullName: p.fullName,
+        jersey: p.jersey || c.jersey || '',
+        position: p.position || c.position || '',
+        year: p.year || '',
+        status: c.status || (p.year === 'Sr.' ? 'graduated' : 'returning'),
+        seasonsCount: (c.seasonsPlayed || [selectedSeason]).length,
+        stats: p.stats || {}
+      };
+    });
+  }
+
+  return list.filter(p => {
+    if (selectedFilter === 'returning' && p.status !== 'returning') return false;
+    if (selectedFilter === 'graduated' && p.status !== 'graduated') return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const hay = `${p.fullName} ${p.position} ${p.year} #${p.jersey}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderRosterTable() {
+  const isAll = selectedSeason === 'all';
+  document.getElementById('roster-title').textContent = isAll ? 'All-Time Varsity Roster (2023–2026)' : `${selectedSeason} Varsity Roster & Stats`;
+  document.getElementById('roster-caption').textContent = isAll
+    ? 'Combined 2023–2026 Melrose Girls\' Volleyball career statistics'
+    : `Fall ${selectedSeason} Melrose Girls' Volleyball season statistics`;
+
+  const list = getFilteredRowsData();
+  const tbody = document.getElementById('roster-tbody');
+  tbody.innerHTML = list.map(p => {
+    const st = p.stats || {};
+    const numCell = (v, dec, suffix) => {
+      const raw = (v == null || Number.isNaN(v)) ? -1 : v;
+      const disp = (v == null || Number.isNaN(v)) ? '<span class="stat-muted">—</span>' : `${fmtNum(v, dec)}${suffix || ''}`;
+      return `<td data-value="${raw}">${disp}</td>`;
+    };
+    return `
+      <tr data-career="${escapeHtml(p.careerKey)}">
+        <td data-value="${escapeHtml(p.fullName)}">
+          <button type="button" class="player-trigger" data-career="${escapeHtml(p.careerKey)}">
+            <span class="jersey-chip">${p.jersey ? `#${escapeHtml(p.jersey)}` : '—'}</span>
+            <span>
+              <span class="player-name">${escapeHtml(p.fullName)}</span>
+              <span class="player-meta">
+                <span class="status-dot ${p.status === 'returning' ? 'status-returning' : 'status-graduated'}" aria-hidden="true"></span>
+                <span>${escapeHtml([p.year, p.position].filter(Boolean).join(' · ') || 'Varsity')}</span>
+                ${p.seasonsCount > 1 ? `<span class="yr-count-pill">${p.seasonsCount} yrs</span>` : ''}
+              </span>
+            </span>
+          </button>
+        </td>
+        ${numCell(st.sp, 0)}
+        <td data-value="${st.kills ?? -1}" class="stat-strong">${st.kills != null ? fmtNum(st.kills) : '<span class="stat-muted">—</span>'}</td>
+        ${numCell(st.kPerS, 2)}
+        ${numCell(st.sa, 0)}
+        ${numCell(st.servPct, 1, '%')}
+        ${numCell(st.pts, 0)}
+        <td data-value="${st.digs ?? -1}" class="stat-strong">${st.digs != null ? fmtNum(st.digs) : '<span class="stat-muted">—</span>'}</td>
+        ${numCell(st.dPerS, 2)}
+        ${numCell(st.assists, 0)}
+        ${numCell(st.receptions, 0)}
+        ${numCell(st.rPerS, 2)}
+      </tr>
+    `;
+  }).join('');
+
+  tbody.querySelectorAll('.player-trigger').forEach(btn => {
+    btn.addEventListener('click', () => openPlayerModal(btn.dataset.career));
+  });
+
+  // Apply active sort order on existing <tr> nodes
+  const table = document.getElementById('roster-table');
+  const headerCell = table.tHead.rows[0].cells[currentSortCol];
+  if (headerCell) {
+    applyTableSort(headerCell, currentSortDir, false);
+  }
+}
+
+function reorderRows(container, orderedRows) {
+  const canMoveBefore = typeof container.moveBefore === 'function';
+  for (const row of orderedRows) {
+    if (canMoveBefore) container.moveBefore(row, null);
+    else container.appendChild(row);
+  }
+}
+
+function applyTableSort(th, direction, announce) {
+  const table = document.getElementById('roster-table');
+  const tbody = table.tBodies[0];
+  const headers = table.tHead.rows[0].cells;
+  for (const h of headers) h.removeAttribute('aria-sort');
+  th.setAttribute('aria-sort', direction);
+
+  currentSortCol = th.cellIndex;
+  currentSortDir = direction;
+
+  const type = th.dataset.type || 'text';
+  const factor = direction === 'ascending' ? 1 : -1;
+  const idx = th.cellIndex;
+  const rows = [...tbody.rows];
+
+  rows.sort((a, b) => {
+    const va = a.cells[idx].dataset.value ?? a.cells[idx].textContent.trim();
+    const vb = b.cells[idx].dataset.value ?? b.cells[idx].textContent.trim();
+    if (type === 'number') return factor * (Number(va) - Number(vb));
+    return factor * textCollator.compare(va, vb);
+  });
+
+  reorderRows(tbody, rows);
+
+  if (announce) {
+    const label = th.querySelector('button')?.textContent.trim() || th.textContent.trim();
+    document.getElementById('sort-status').textContent = `Sorted by ${label}, ${direction}, ${rows.length} rows`;
+  }
+}
+
+function sortByButton(button) {
+  const th = button.closest('th');
+  const cur = th.getAttribute('aria-sort');
+  const defaultDir = th.dataset.type === 'number' ? 'descending' : 'ascending';
+  const nextDir = cur ? (cur === 'ascending' ? 'descending' : 'ascending') : defaultDir;
+  applyTableSort(th, nextDir, true);
+}
+
+const rosterTableEl = document.getElementById('roster-table');
+rosterTableEl.addEventListener('command', event => {
+  if (event.command === '--sort' && event.source) sortByButton(event.source);
+});
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  for (const btn of rosterTableEl.tHead.querySelectorAll('button[command="--sort"]')) {
+    btn.addEventListener('click', () => sortByButton(btn));
+  }
+}
+
+/* Player Detail Modal (<dialog>) */
+const playerDialog = document.getElementById('player-dialog');
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutside = (e, dlg) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  playerDialog.addEventListener('pointerdown', e => { pressedOutside = isOutside(e, playerDialog); });
+  playerDialog.addEventListener('pointerup', e => { if (pressedOutside && isOutside(e, playerDialog)) playerDialog.close(); });
+}
+
+function pickDefaultPlayerMetric(career) {
+  const pos = (career.position || '').toUpperCase();
+  const t = career.totals || {};
+  if (pos === 'S' || (t.assists || 0) > (t.kills || 0) * 2) return 'assists';
+  if (pos === 'DS' || pos === 'L' || ((t.digs || 0) > 40 && (t.kills || 0) < 15)) return 'digs';
+  return 'kills';
+}
+
+function renderPlayerProgressionSvg(career, metricKey) {
+  const mCfg = PLAYER_METRICS.find(m => m.key === metricKey) || PLAYER_METRICS[0];
+  const seasons = career.seasonsPlayed || [];
+  const points = seasons.map(sk => ({
+    season: sk,
+    year: (career.bySeason[sk] && career.bySeason[sk].year) || '',
+    val: (career.bySeason[sk] && career.bySeason[sk][metricKey]) ?? 0
+  }));
+
+  const maxV = Math.max(...points.map(p => p.val), mCfg.key === 'servPct' ? 100 : 1);
+  const niceMax = mCfg.key === 'servPct' ? 100 : (mCfg.isFloat ? Math.ceil(maxV * 2) / 2 : Math.ceil(maxV / 10) * 10 || 10);
+
+  const W = 640, H = 200;
+  const padL = 44, padR = 24, padT = 24, padB = 42;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
+
+  let svg = `<svg class="prog-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(career.fullName)} ${mCfg.label} progression">`;
+
+  for (let i = 0; i <= 4; i++) {
+    const val = (niceMax * i) / 4;
+    const y = padT + plotH - (plotH * i) / 4;
+    const disp = mCfg.isFloat ? val.toFixed(1) : Math.round(val);
+    svg += `<line class="chart-grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" />`;
+    svg += `<text class="chart-axis-text" x="${padL - 8}" y="${y + 4}" text-anchor="end">${disp}${mCfg.suffix || ''}</text>`;
+  }
+
+  const coords = points.map((pt, i) => {
+    const x = points.length === 1 ? padL + plotW / 2 : padL + i * stepX;
+    const y = padT + plotH - (pt.val / niceMax) * plotH;
+    return { ...pt, x, y };
+  });
+
+  if (coords.length > 1) {
+    const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+    svg += `<path d="${areaD}" fill="var(--accent-sky)" opacity="0.14" />`;
+    svg += `<path d="${pathD}" fill="none" stroke="var(--accent-sky)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+  } else if (coords.length === 1) {
+    const c = coords[0];
+    const barH = Math.max(4, (c.val / niceMax) * plotH);
+    svg += `<rect x="${(c.x - 24).toFixed(1)}" y="${(padT + plotH - barH).toFixed(1)}" width="48" height="${barH.toFixed(1)}" rx="6" fill="var(--accent-sky)" />`;
+  }
+
+  coords.forEach(c => {
+    const disp = mCfg.isFloat ? Number(c.val).toFixed(mCfg.key === 'servPct' ? 1 : 2) : c.val;
+    svg += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5.5" fill="var(--bg-surface)" stroke="var(--accent-sky)" stroke-width="3" />`;
+    svg += `<text class="chart-val-text" x="${c.x.toFixed(1)}" y="${(c.y - 11).toFixed(1)}" text-anchor="middle">${disp}${mCfg.suffix || ''}</text>`;
+    svg += `<text class="chart-axis-text" x="${c.x.toFixed(1)}" y="${H - 20}" text-anchor="middle">${c.season}</text>`;
+    if (c.year) {
+      svg += `<text class="chart-axis-text" x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" style="opacity:0.65;font-size:10px">${escapeHtml(c.year)}</text>`;
+    }
+  });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderPlayerModalBody(career) {
+  const t = career.totals || {};
+  const seasons = career.seasonsPlayed || [];
+  const latestSk = seasons[seasons.length - 1];
+  const prevSk = seasons.length > 1 ? seasons[seasons.length - 2] : null;
+  const latestSt = career.bySeason[latestSk] || {};
+  const prevSt = prevSk ? (career.bySeason[prevSk] || {}) : null;
+
+  const teamLatest = (VB_DATA.seasons[latestSk] && VB_DATA.seasons[latestSk].teamTotals) || {};
+  const shareRows = [
+    { label: 'Team Kills Share', val: latestSt.kills || 0, tot: teamLatest.kills || 0 },
+    { label: 'Team Digs Share', val: latestSt.digs || 0, tot: teamLatest.digs || 0 },
+    { label: 'Team Receptions Share', val: latestSt.receptions || 0, tot: teamLatest.receptions || 0 },
+    { label: 'Team Service Pts Share', val: latestSt.pts || 0, tot: teamLatest.pts || 0 }
+  ];
+
+  const metricPills = PLAYER_METRICS.map(m =>
+    `<button type="button" class="pill-tab ${activeModalMetric === m.key ? 'active' : ''}" data-metric="${m.key}">${m.label}</button>`
+  ).join('');
+
+  const seasonRows = seasons.slice().reverse().map(sk => {
+    const s = career.bySeason[sk] || {};
+    return `
+      <tr>
+        <td><strong>${sk}</strong> <span class="stat-muted">${escapeHtml(s.year || '')}</span></td>
+        <td>${fmtNum(s.sp)}</td>
+        <td class="stat-strong">${fmtNum(s.kills)}</td>
+        <td>${fmtNum(s.kPerS, 2)}</td>
+        <td>${fmtNum(s.sa)}</td>
+        <td>${s.servPct != null ? fmtNum(s.servPct, 1) + '%' : '—'}</td>
+        <td>${fmtNum(s.pts)}</td>
+        <td class="stat-strong">${fmtNum(s.digs)}</td>
+        <td>${fmtNum(s.dPerS, 2)}</td>
+        <td>${fmtNum(s.assists)}</td>
+        <td>${fmtNum(s.receptions)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-kpi-grid">
+      <div class="modal-kpi">
+        <div class="modal-kpi-label">Career Kills</div>
+        <div class="modal-kpi-val">${fmtNum(t.kills)} ${prevSt ? deltaBadgeHtml(latestSt.kills, prevSt.kills, false) : ''}</div>
+        <div class="modal-kpi-sub">${fmtNum(t.kPerS, 2)} K/S &bull; ${fmtNum(t.sp)} SP</div>
+      </div>
+      <div class="modal-kpi">
+        <div class="modal-kpi-label">Career Digs</div>
+        <div class="modal-kpi-val">${fmtNum(t.digs)} ${prevSt ? deltaBadgeHtml(latestSt.digs, prevSt.digs, false) : ''}</div>
+        <div class="modal-kpi-sub">${fmtNum(t.dPerS, 2)} D/S</div>
+      </div>
+      <div class="modal-kpi">
+        <div class="modal-kpi-label">Receptions</div>
+        <div class="modal-kpi-val">${fmtNum(t.receptions)} ${prevSt ? deltaBadgeHtml(latestSt.receptions, prevSt.receptions, false) : ''}</div>
+        <div class="modal-kpi-sub">${fmtNum(t.rPerS, 2)} R/S</div>
+      </div>
+      <div class="modal-kpi">
+        <div class="modal-kpi-label">Serving</div>
+        <div class="modal-kpi-val">${t.servPct != null ? fmtNum(t.servPct, 1) + '%' : '—'}</div>
+        <div class="modal-kpi-sub">${fmtNum(t.pts)} PTS &bull; ${fmtNum(t.assists)} Ast</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="modal-section-title">
+        <span>Season-over-Season Progression</span>
+      </div>
+      <div class="pill-tabs" id="modal-metric-tabs" style="margin-bottom:0.6rem;">${metricPills}</div>
+      <div id="modal-prog-wrap">${renderPlayerProgressionSvg(career, activeModalMetric)}</div>
+    </div>
+
+    <div>
+      <div class="modal-section-title"><span>${latestSk} Team Contribution Share</span></div>
+      <div class="share-list">
+        ${shareRows.map(sr => {
+          const pct = sr.tot > 0 ? ((sr.val / sr.tot) * 100) : 0;
+          return `
+            <div class="share-item">
+              <div class="share-top">
+                <span>${sr.label}</span>
+                <span><strong>${pct.toFixed(1)}%</strong> (${fmtNum(sr.val)} / ${fmtNum(sr.tot)})</span>
+              </div>
+              <div class="leader-track"><div class="leader-fill" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div>
+      <div class="modal-section-title"><span>Season-by-Season Stats</span></div>
+      <div class="table-scroll">
+        <table class="modal-table">
+          <thead>
+            <tr>
+              <th>Season</th><th>SP</th><th>K</th><th>K/S</th><th>SA</th><th>Serv%</th><th>PTS</th><th>D</th><th>D/S</th><th>Ast</th><th>R</th>
+            </tr>
+          </thead>
+          <tbody>${seasonRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('#modal-metric-tabs .pill-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeModalMetric = btn.dataset.metric;
+      document.querySelectorAll('#modal-metric-tabs .pill-tab').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('modal-prog-wrap').innerHTML = renderPlayerProgressionSvg(career, activeModalMetric);
+    });
+  });
+}
+
+function openPlayerModal(careerKey) {
+  const career = (VB_DATA.careers || {})[careerKey];
+  if (!career) return;
+  activeModalCareerKey = careerKey;
+  activeModalMetric = pickDefaultPlayerMetric(career);
+
+  document.getElementById('modal-jersey').textContent = career.jersey ? `#${career.jersey}` : '🏐';
+  document.getElementById('player-dialog-title').textContent = career.fullName;
+
+  const span = career.seasonsPlayed.length > 1
+    ? `${career.seasonsPlayed[0]}–${career.seasonsPlayed[career.seasonsPlayed.length - 1]} (${career.seasonsPlayed.length} Seasons)`
+    : `${career.seasonsPlayed[0]} (1 Season)`;
+  const statusTag = career.status === 'returning' ? 'Returning' : 'Graduated';
+  const mpLink = career.profileUrl
+    ? `<a class="mp-link" href="${escapeHtml(career.profileUrl)}" target="_blank" rel="noopener">MaxPreps Profile ↗</a>`
+    : '';
+
+  document.getElementById('modal-sub').innerHTML = `
+    <span>${escapeHtml([career.latestYear, career.position].filter(Boolean).join(' · ') || 'Varsity')}</span>
+    <span>&bull;</span>
+    <span>${escapeHtml(span)}</span>
+    <span>&bull;</span>
+    <span>${statusTag}</span>
+    ${mpLink ? `<span>&bull;</span>${mpLink}` : ''}
+  `;
+
+  renderPlayerModalBody(career);
+  if (!playerDialog.open) playerDialog.showModal();
+}
+
+/* Event Wiring */
+document.querySelectorAll('#chart-tabs .pill-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedChartCat = btn.dataset.cat;
+    document.querySelectorAll('#chart-tabs .pill-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderMultiYearChart();
+  });
+});
+
+document.querySelectorAll('#roster-filters .pill-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedFilter = btn.dataset.filter;
+    document.querySelectorAll('#roster-filters .pill-tab').forEach(b => b.classList.toggle('active', b === btn));
+    renderRosterTable();
+  });
+});
+
+document.getElementById('roster-search').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  renderRosterTable();
+});
+
+function renderAll() {
+  if (!VB_DATA || !VB_DATA.seasons) return;
+  renderSeasonSwitcher();
+  renderKPIs();
+  renderRetention();
+  renderMultiYearChart();
+  renderLeaders();
+  renderRosterTable();
+
+  if (VB_DATA.lastUpdated) {
+    const dt = new Date(VB_DATA.lastUpdated);
+    if (!Number.isNaN(dt.getTime())) {
+      document.getElementById('footer-note').textContent =
+        `Verified via MaxPreps • Last synced ${dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • Melrose High School Girls' Varsity Volleyball`;
+    }
+  }
+}
+
+/* Silent background refresh from volleyball_stats.json (Calm App mandate) */
+async function refreshLiveStats() {
+  try {
+    const resp = await fetch('volleyball_stats.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!resp.ok) return;
+    const fresh = await resp.json();
+    if (fresh && fresh.seasons && Object.keys(fresh.seasons).length) {
+      VB_DATA = fresh;
+      renderAll();
+    }
+  } catch (e) {}
+}
+
+renderAll();
+refreshLiveStats();
+  </script>
+</body>
+</html>

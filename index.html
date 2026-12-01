@@ -3622,6 +3622,53 @@
       border: 1px solid var(--border-highlight);
     }
 
+    /* Volleyball Performance Dashboard Link Banner */
+    .vb-perf-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.68rem 0.95rem;
+      margin: 0 0 0.85rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.16), rgba(56, 189, 248, 0.08));
+      border: 1px solid var(--border-highlight);
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .vb-perf-link-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+    .vb-perf-link-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+    .vb-perf-link-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .vb-perf-link-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .vb-perf-link-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 0.1rem;
+    }
+    .vb-perf-link-arrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* Player Stats Category Pills */
     .player-stat-pills {
       display: flex;
@@ -4085,6 +4132,17 @@
         <span>Player Stats</span>
       </button>
     </div>
+
+    <a href="volleyball.html" class="vb-perf-link-card" aria-label="Open Girls' Volleyball Multi-Season Performance Dashboard">
+      <span class="vb-perf-link-left">
+        <span class="vb-perf-link-icon" aria-hidden="true">🏐</span>
+        <span>
+          <span class="vb-perf-link-title" style="display:block;">Girls' Volleyball Performance Dashboard</span>
+          <span class="vb-perf-link-sub" style="display:block;">4-Year Varsity Analytics (2023–2026) &bull; Team &amp; Player Career Trends</span>
+        </span>
+      </span>
+      <span class="vb-perf-link-arrow" aria-hidden="true">Open →</span>
+    </a>
 
     <div id="standings-container"></div>
     <div id="players-container" style="display:none;"></div>

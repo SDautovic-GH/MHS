@@ -35,6 +35,7 @@
 | 2026-11-14 | Value-Based MaxPreps `athleteData` Parsing | MaxPreps shifts trailing tuple indices (e.g., `a[31..37]`) across deployments. Deriving `fullName` from `a[5]` + `a[6]` and matching `profileUrl` (`http*`) and `year` (`Fr.`/`So.`/`Jr.`/`Sr.`) by value prevents positions (`DS`, `S`) or timestamps from leaking into athlete names/links. | Locked |
 | 2026-11-25 | Mobile Floating Liquid Glass Capsule Bottom Bar (`<= 640px`) | Matches `AvidityCarpool` and `RSSReader` mobile ergonomics: hides the top `.nav-tabs-wrapper` on mobile so the header stays a single row, and places the 4 primary tabs (`Today`, `Upcoming`, `Scores`, `Standings`) in a `46px` frosted bottom pill (`max-width: 320px`) with live count badges. Desktop (`> 640px`) retains top `.nav-tabs`. | Locked |
 | 2026-11-25 | Un-Boxed Mobile Scores Layout (`<= 640px`) | Removes the nested `.scores-sport-group-card` border/padding box and tightens `.container` side padding (`0.55rem`) on mobile so score cards sit cleanly with more room for opponent names. | Locked |
+| 2026-12-01 | Standalone Girls' Volleyball Performance Dashboard (`volleyball.html` + `volleyball_sync.py`) | Keeps multi-season (`2023–2026+`) team analytics, returning-core retention, and tap-to-open player career profiles in a zero-dependency companion page linked from `Standings`, leaving the main 7-sport header and mobile bottom bar uncluttered. Starts open without auth (can be edge-gated later via Cloudflare Access with zero code changes). | Locked |
 
 ---
 

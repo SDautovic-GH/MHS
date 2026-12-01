@@ -938,6 +938,15 @@ def main():
         json.dump(schedule_payload, f, indent=2)
     print(f"[✓] Saved schedule.json ({len(schedule_locations)} verified game locations)")
 
+    # Refresh active-season Girls' Volleyball performance stats (2023-2026+)
+    vb_script = os.path.join(script_dir, "volleyball_sync.py")
+    if os.path.exists(vb_script):
+        try:
+            import subprocess
+            subprocess.run([sys.executable, vb_script, "--active-only"], check=True)
+        except Exception as e:
+            print(f"[-] Warning: volleyball_sync.py failed: {e}")
+
     build_script = os.path.join(script_dir, "build_index.py")
     if os.path.exists(build_script):
         try:

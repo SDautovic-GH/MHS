@@ -120,5 +120,24 @@ def main():
     else:
         print("[-] Warning: Could not match SEASONS_DATA or flat variables in index.html")
 
+    # 4. Synchronize VOLLEYBALL_STATS into volleyball.html for offline-ready performance dashboard
+    if os.path.exists("volleyball_stats.json") and os.path.exists("volleyball.html"):
+        with open("volleyball_stats.json", "r", encoding="utf-8") as f:
+            vb_data = json.load(f)
+        with open("volleyball.html", "r", encoding="utf-8") as f:
+            vb_html = f.read()
+        vb_json_str = json.dumps(vb_data)
+        updated_vb, vb_count = re.subn(
+            r"const VOLLEYBALL_STATS = \{.*?\};\n",
+            lambda m: f"const VOLLEYBALL_STATS = {vb_json_str};\n",
+            vb_html
+        )
+        if vb_count > 0:
+            with open("volleyball.html", "w", encoding="utf-8") as f:
+                f.write(updated_vb)
+            print(f"[✓] Successfully synchronized VOLLEYBALL_STATS in volleyball.html ({vb_count} replacement)")
+        else:
+            print("[-] Warning: Could not match VOLLEYBALL_STATS in volleyball.html")
+
 if __name__ == "__main__":
     main()
