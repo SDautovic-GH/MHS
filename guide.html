@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>MHS Sports — User Guide</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=2" />
+  <link rel="shortcut icon" href="/favicon.ico?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+
+  <script>
+    (function() {
+      var saved = null;
+      try { saved = localStorage.getItem('mhs_theme_preference'); } catch (e) {}
+      if (saved === 'light' || saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else {
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #070913;
+      --card: #111524;
+      --card-2: #181e32;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: #9898a2;
+      --crimson: #dc2626;
+      --crimson-deep: #991b1b;
+      --crimson-soft: rgba(220, 38, 38, 0.16);
+      --blue: #38bdf8;
+      --green: #30d158;
+      --tip-bg: rgba(255, 255, 255, 0.045);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-2: #f6f6fa;
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #1c1c1e;
+      --muted: #5c5c66;
+      --crimson: #b91c1c;
+      --crimson-deep: #7f1d1d;
+      --crimson-soft: rgba(185, 28, 28, 0.10);
+      --blue: #007aff;
+      --green: #248a3d;
+      --tip-bg: #f4f5f8;
+    }
+
+    @media print {
+      :root, html[data-theme="dark"] {
+        --bg: #ffffff;
+        --card: #f8fafc;
+        --card-2: #f1f5f9;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --crimson: #991b1b;
+        --tip-bg: #f1f5f9;
+      }
+      body { padding: 0; }
+      .nav-actions { display: none; }
+      .card { break-inside: avoid; }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .app-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-deep));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .app-link.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.015em;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    p { margin: 0 0 10px; font-size: 14.5px; }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol {
+      margin: 0 0 10px;
+      padding-left: 20px;
+      font-size: 14.5px;
+    }
+    li { margin-bottom: 6px; }
+    li:last-child { margin-bottom: 0; }
+
+    .tip {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--tip-bg);
+      border-left: 3px solid var(--blue);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .tip strong { color: var(--text); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gloss-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .gloss-key {
+      font-weight: 800;
+      color: var(--blue);
+      min-width: 44px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 560px) {
+      h1 { font-size: 24px; }
+      .card { padding: 16px; }
+      .glossary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">MELROSE HIGH SCHOOL ATHLETICS</span>
+      <h1>MHS Sports — User Guide</h1>
+      <p class="subtitle">Quick guide for Melrose families, students, and fans using <strong>mhs.dautovic.com</strong> and the Girls' Volleyball Performance archive.</p>
+      <div class="nav-actions">
+        <a class="app-link" href="index.html">← Open MHS Sports</a>
+        <a class="app-link secondary" href="volleyball.html">🏐 Volleyball Performance</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2><span class="step-num">1</span> Install Like a Native App (iPhone &amp; Mac)</h2>
+      <p>MHS Sports is a zero-dependency Progressive Web App — no App Store download or login required, and it works offline.</p>
+      <ul>
+        <li><strong>iPhone / iPad (Safari):</strong> Open <strong>mhs.dautovic.com</strong>, tap the <strong>Share</strong> button, and choose <strong>Add to Home Screen</strong>.</li>
+        <li><strong>Mac (Safari):</strong> Open <strong>mhs.dautovic.com</strong>, then choose <strong>File → Add to Dock…</strong></li>
+      </ul>
+      <div class="tip"><strong>Tip:</strong> Your theme (<span class="pill">Auto</span> / <span class="pill">Dark</span> / <span class="pill">Light</span>) and current tab are remembered automatically when you refresh.</div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">2</span> Navigating Fall Varsity Sports</h2>
+      <ul>
+        <li><strong>Today &amp; Upcoming:</strong> See today's games, the next-game countdown, and remaining varsity schedules across all 7 Fall sports. Filter by <span class="pill">Home</span>, <span class="pill">Away</span>, or <span class="pill">FNL</span> (Friday Night Lights).</li>
+        <li><strong>Scores:</strong> Completed match results grouped by sport with W–L–T records and set-by-set breakdowns.</li>
+        <li><strong>Standings:</strong> Switch between <span class="pill">🏆 Team Standings</span> (Middlesex League Freedom Division) and <span class="pill">👤 Player Stats</span>.</li>
+        <li><strong>Season &amp; Sport Filters:</strong> Use the top header pills to switch between <span class="pill">'26</span> and <span class="pill">'25</span>, filter to a single sport, or tap <span class="pill">🔍</span> to search opponents and venues.</li>
+        <li><strong>Streams &amp; Venues:</strong> Use the footer links for <strong>MMTV Livestreams</strong> and <strong>Venues &amp; Directions</strong> with one-tap Apple/Google Maps links.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">3</span> Girls' Volleyball Performance (2009–2026)</h2>
+      <p>Open the dedicated performance dashboard anytime from <strong>Standings → Girls' Volleyball Performance Dashboard</strong> (or directly at <strong>mhs.dautovic.com/volleyball</strong>).</p>
+      <ul>
+        <li><strong>Browse Any Season (18 Years):</strong> Use the quick pills for the latest 3 seasons (<span class="pill">2026</span> <span class="pill">2025</span> <span class="pill">2024</span>) or the <span class="pill">Earlier (2023–2009) ▾</span> dropdown to explore the full MaxPreps archive of the Scott Celli era — including each year's <strong>Final MA State &amp; Division Rank</strong> and <strong>MIAA Postseason Run</strong>.</li>
+        <li><strong>Global All-Time Search:</strong> Tap <span class="pill">🔍 Search</span> in the top header (or press <span class="pill">⌘K</span> on desktop) from anywhere to find any of the 104 varsity players since 2009 by name, jersey <span class="pill">#</span>, position, or year.</li>
+        <li><strong>Player Career Profiles:</strong> Tap any player card, leader row, or search result to open their personal sheet with career totals, a season-by-season progression chart, team contribution share, and MaxPreps link.</li>
+        <li><strong>Cards vs. Full Table:</strong> Roster cards automatically highlight the 4 stats most relevant to each player's position. Switch to <span class="pill">Table</span> and tap any column header to sort all 12 stats.</li>
+        <li><strong>Configurable Top-50 Leaderboards:</strong> Tap <span class="pill">🏆 4-Yr Career &amp; Top 50</span> to view individual player leaderboards for every tracked stat. It defaults to the current roster's longest-serving player span, and you can switch to <span class="pill">Last 2 Yrs</span>, <span class="pill">Last 5 Yrs</span>, <span class="pill">Last 10 Yrs</span>, <span class="pill">All-Time (2009–2026)</span>, or any custom year range.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">4</span> Volleyball Stat Glossary</h2>
+      <div class="glossary-grid">
+        <div class="gloss-item"><span class="gloss-key">SP</span><span>Sets Played</span></div>
+        <div class="gloss-item"><span class="gloss-key">K / K/S</span><span>Kills &amp; Kills per Set</span></div>
+        <div class="gloss-item"><span class="gloss-key">SA</span><span>Service Attempts</span></div>
+        <div class="gloss-item"><span class="gloss-key">Serv%</span><span>Successful Serve Percentage</span></div>
+        <div class="gloss-item"><span class="gloss-key">PTS</span><span>Service Points Scored</span></div>
+        <div class="gloss-item"><span class="gloss-key">D / D/S</span><span>Digs &amp; Digs per Set</span></div>
+        <div class="gloss-item"><span class="gloss-key">Ast</span><span>Setting Assists (Ast/S per Set)</span></div>
+        <div class="gloss-item"><span class="gloss-key">R / R/S</span><span>Serve Receptions &amp; per Set</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step-num">5</span> Data Sources &amp; Automatic Updates</h2>
+      <p>Schedules and venues sync from <strong>ArbiterLive</strong> (official MIAA platform); scores, league standings, rankings, and individual volleyball stats sync from <strong>MaxPreps</strong>.</p>
+      <p>Automated updates run 6× daily during the active Fall season (<strong>August–November</strong>) and pause automatically during the off-season (December–July).</p>
+    </section>
+
+    <footer>
+      Melrose High School Fall Varsity Sports &bull; mhs.dautovic.com &bull; Go Red Raiders!
+    </footer>
+  </div>
+</body>
+</html>

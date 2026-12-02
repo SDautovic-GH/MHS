@@ -1454,16 +1454,14 @@
         <!-- Tracked Stat Category Pills -->
         <div class="pill-scroll" id="lb-stat-tabs" role="tablist" aria-label="Tracked statistic" style="margin-bottom:1rem;"></div>
 
-        <!-- Top-3 Podium -->
-        <div class="podium-grid" id="lb-podium"></div>
-
-        <!-- Ranked List (#4 to #50) -->
+        <!-- Uniform Ranked List (#1 to #50 — no gold/silver/bronze medals on active teammates) -->
         <div class="spotlight-list" id="lb-list"></div>
         <button type="button" class="expand-btn" id="lb-expand-btn" style="display:none;"></button>
       </section>
     </div>
 
     <p class="footer-note" id="footer-note">Verified via MaxPreps &bull; Melrose High School Girls' Varsity Volleyball</p>
+    <p class="footer-note" style="margin-top:0;"><a href="guide.html" class="mp-link">📖 User Guide &amp; Stat Glossary</a></p>
   </main>
 
   <!-- Global All-Time Player Search (<dialog>) -->
@@ -2248,38 +2246,9 @@ function renderLeaderboards() {
 
   const maxV = rankedAll.length ? rankedAll[0].stats[cfg.key] : 1;
 
-  // Render Top-3 Podium (when not searching)
-  const podiumEl = document.getElementById('lb-podium');
-  const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
-  if (!lbSearchQuery && filtered.length >= 3) {
-    podiumEl.style.display = 'grid';
-    podiumEl.innerHTML = filtered.slice(0, 3).map((p, i) => `
-      <button type="button" class="podium-card podium-${i + 1}" data-career="${escapeHtml(p.careerKey)}">
-        <div class="podium-top">
-          <span>${medals[i]}</span>
-          <span>${p.isActive ? '<span class="active-dot" title="Active 2026 Roster"></span>' : ''}</span>
-        </div>
-        <div>
-          <span class="podium-val">${fmtNum(p.stats[cfg.key], cfg.dec)}</span><span class="podium-unit">${cfg.unit}</span>
-        </div>
-        <div>
-          <div class="podium-name">${escapeHtml(p.fullName)}</div>
-          <div class="podium-meta">${escapeHtml(p.spanLabel)} &bull; ${cfg.sub(p.stats)}</div>
-        </div>
-      </button>
-    `).join('');
-    podiumEl.querySelectorAll('.podium-card').forEach(btn => {
-      btn.addEventListener('click', () => openPlayerModal(btn.dataset.career));
-    });
-  } else {
-    podiumEl.style.display = 'none';
-  }
-
-  // Render Ranked List (#4..#50 or full search results)
-  const listStart = (!lbSearchQuery && filtered.length >= 3) ? 3 : 0;
-  const remaining = filtered.slice(listStart);
-  const initialLimit = lbSearchQuery ? remaining.length : (lbExpanded ? remaining.length : 7);
-  const visibleRows = remaining.slice(0, initialLimit);
+  // Render clean uniform ranked list (#1..#50)
+  const initialLimit = lbSearchQuery ? filtered.length : (lbExpanded ? filtered.length : 10);
+  const visibleRows = filtered.slice(0, initialLimit);
 
   const listEl = document.getElementById('lb-list');
   listEl.innerHTML = visibleRows.map(p => {
@@ -2287,7 +2256,7 @@ function renderLeaderboards() {
     const pct = cfg.key === 'servPct' ? Math.max(10, Math.min(100, val)) : Math.max(6, Math.round((val / maxV) * 100));
     return `
       <button type="button" class="spotlight-row" data-career="${escapeHtml(p.careerKey)}">
-        <span class="rank-num">${p.rank}</span>
+        <span class="rank-num" style="${p.rank === 1 ? 'color:var(--crimson)' : ''}">${p.rank}</span>
         <div class="spot-main">
           <div class="spot-top-line">
             <span class="spot-name-wrap">
@@ -2304,7 +2273,7 @@ function renderLeaderboards() {
         </div>
       </button>
     `;
-  }).join('') || (filtered.length ? '' : '<p class="section-sub">No qualifying athletes found in this window.</p>');
+  }).join('') || '<p class="section-sub">No qualifying athletes found in this window.</p>';
 
   listEl.querySelectorAll('.spotlight-row').forEach(btn => {
     btn.addEventListener('click', () => openPlayerModal(btn.dataset.career));
@@ -2312,11 +2281,11 @@ function renderLeaderboards() {
 
   // Expand / Collapse Top 50 Button
   const expBtn = document.getElementById('lb-expand-btn');
-  if (!lbSearchQuery && remaining.length > 7) {
+  if (!lbSearchQuery && filtered.length > 10) {
     expBtn.style.display = 'block';
     expBtn.textContent = lbExpanded
       ? 'Show Top 10 Only'
-      : `Show All Top ${filtered.length} (${remaining.length - 7} more athletes)`;
+      : `Show All Top ${filtered.length} (${filtered.length - 10} more athletes)`;
   } else {
     expBtn.style.display = 'none';
   }
