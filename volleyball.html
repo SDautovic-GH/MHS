@@ -782,18 +782,33 @@
       border: 1px solid var(--border-hairline);
       background: var(--bg-surface-2);
       border-radius: var(--radius-tile);
-      padding: 0.68rem 0.9rem;
+      padding: 0.68rem 0.85rem;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-columns: 24px minmax(0, 1fr) 12px;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       text-align: left;
       transition: border-color 0.15s, transform 0.12s;
     }
     .spotlight-row:hover {
       border-color: var(--border-strong);
       transform: translateY(-1px);
+    }
+    .spotlight-row:active, .player-card:active {
+      transform: scale(0.99);
+    }
+    .row-chevron {
+      color: var(--text-tertiary);
+      font-size: 1.05rem;
+      line-height: 1;
+      text-align: right;
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+    .spotlight-row:hover .row-chevron,
+    .player-card:hover .pc-chevron {
+      color: var(--accent-blue);
+      transform: translateX(2px);
     }
 
     .rank-num {
@@ -1313,7 +1328,7 @@
       .hero-card { padding: 1rem 0.9rem; border-radius: 20px; }
       .hero-record { font-size: 2.05rem; }
       .surface { padding: 0.95rem 0.65rem; border-radius: 18px; }
-      .spotlight-row { padding: 0.62rem 0.68rem; gap: 0.45rem; grid-template-columns: 20px minmax(0, 1fr); }
+      .spotlight-row { padding: 0.62rem 0.62rem; gap: 0.42rem; grid-template-columns: 20px minmax(0, 1fr) 10px; }
       .player-card { padding: 0.8rem 0.82rem; }
       .sheet-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .impact-grid { grid-template-columns: 1fr; }
@@ -1884,6 +1899,7 @@ function renderSeasonLeaders() {
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
         </div>
+        <span class="row-chevron" aria-hidden="true">›</span>
       </button>
     `;
   }).join('') || '<p class="section-sub">No qualifying stats recorded for this category.</p>';
@@ -2014,7 +2030,7 @@ function renderSeasonRoster() {
         <td data-value="${escapeHtml(p.fullName)}">
           <button type="button" class="tbl-player-btn" data-career="${escapeHtml(p.careerKey)}">
             <span>
-              <span class="tbl-player-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)}</span>
+              <span class="tbl-player-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)} <span style="color:var(--text-tertiary);font-weight:400;" aria-hidden="true">›</span></span>
               <span class="tbl-player-sub">${escapeHtml([p.year, p.position].filter(Boolean).join(' · '))}</span>
             </span>
           </button>
@@ -2277,6 +2293,7 @@ function renderLeaderboards() {
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
         </div>
+        <span class="row-chevron" aria-hidden="true">›</span>
       </button>
     `;
   }).join('') || '<p class="section-sub">No qualifying athletes found in this window.</p>';
