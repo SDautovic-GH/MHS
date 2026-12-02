@@ -6401,6 +6401,7 @@ let activePlayerCategoryBySport = {};
 
 function setStandingsScope(scope) {
   currentStandingsScope = scope;
+  SafeStorage.setItem('mhs_standings_scope', scope);
   const teamBtn = document.getElementById('scope-btn-team');
   const playersBtn = document.getElementById('scope-btn-players');
   const teamContainer = document.getElementById('standings-container');
@@ -7349,7 +7350,11 @@ loadDynamicScoresAndStandings();
 startNextGameCountdown();
 setTimeout(syncHeaderHeight, 100);
 
-// Maintain active tab selection on refresh or load
+// Maintain active tab & standings sub-tab selection on refresh or load
+const savedStandingsScope = SafeStorage.getItem('mhs_standings_scope');
+if (savedStandingsScope === 'players' || savedStandingsScope === 'team') {
+  setStandingsScope(savedStandingsScope);
+}
 let initialTab = getInitialTab();
 if (currentSeason !== '2026' && initialTab === 'today') {
   initialTab = 'scores';

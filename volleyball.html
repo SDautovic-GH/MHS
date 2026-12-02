@@ -1461,6 +1461,57 @@ let lbExpanded = false;
 let lbSearchQuery = '';
 let activeModalMetric = 'kills';
 
+function saveVbViewState() {
+  try {
+    SafeStorage.setItem('mhs_vb_state', JSON.stringify({
+      viewMode, selectedSeason, selectedSeasonLeaderTab, rosterLayout,
+      lbStatKey, lbFromYear, lbToYear, lbExpanded
+    }));
+    if (typeof history !== 'undefined' && history.replaceState) {
+      const hash = viewMode === 'leaderboard'
+        ? `#leaderboard/${lbStatKey}/${lbFromYear}-${lbToYear}`
+        : `#season/${selectedSeason}`;
+      history.replaceState(null, '', hash);
+    }
+  } catch (e) {}
+}
+
+function restoreVbViewState() {
+  const order = (VB_DATA && VB_DATA.seasonsOrder) || [];
+  try {
+    const raw = SafeStorage.getItem('mhs_vb_state');
+    if (raw) {
+      const st = JSON.parse(raw);
+      if (st.viewMode === 'season' || st.viewMode === 'leaderboard') viewMode = st.viewMode;
+      if (st.selectedSeason && order.includes(st.selectedSeason)) selectedSeason = st.selectedSeason;
+      if (st.selectedSeasonLeaderTab) selectedSeasonLeaderTab = st.selectedSeasonLeaderTab;
+      if (st.rosterLayout === 'cards' || st.rosterLayout === 'table') rosterLayout = st.rosterLayout;
+      if (st.lbStatKey) lbStatKey = st.lbStatKey;
+      if (st.lbFromYear && order.includes(st.lbFromYear)) { lbFromYear = st.lbFromYear; lbWindowInitialized = true; }
+      if (st.lbToYear && order.includes(st.lbToYear)) { lbToYear = st.lbToYear; lbWindowInitialized = true; }
+      if (typeof st.lbExpanded === 'boolean') lbExpanded = st.lbExpanded;
+    }
+  } catch (e) {}
+
+  // URL hash overrides storage when explicitly linked
+  const h = (window.location && window.location.hash || '').replace(/^#/, '');
+  if (h.startsWith('season/')) {
+    const yr = h.split('/')[1];
+    if (order.includes(yr)) { viewMode = 'season'; selectedSeason = yr; }
+  } else if (h.startsWith('leaderboard')) {
+    viewMode = 'leaderboard';
+    const parts = h.split('/');
+    if (parts[1]) lbStatKey = parts[1];
+    if (parts[2] && parts[2].includes('-')) {
+      const [fy, ty] = parts[2].split('-');
+      if (order.includes(fy) && order.includes(ty)) {
+        lbFromYear = fy; lbToYear = ty; lbWindowInitialized = true;
+      }
+    }
+  }
+}
+restoreVbViewState();
+
 const SEASON_LEADER_TABS = [
   { id: 'attack',  label: 'Attacking',     key: 'kPerS',   dec: 2, unit: 'K/S',   minSp: 10, sub: s => `${fmtNum(s.kills)} K · ${fmtNum(s.sp)} SP` },
   { id: 'defense', label: 'Defense',       key: 'dPerS',   dec: 2, unit: 'D/S',   minSp: 10, sub: s => `${fmtNum(s.digs)} D · ${fmtNum(s.sp)} SP` },
@@ -1707,6 +1758,7 @@ function renderSeasonLeaders() {
   tabsEl.querySelectorAll('.pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedSeasonLeaderTab = btn.dataset.tab;
+      saveVbViewState();
       renderSeasonLeaders();
     });
   });
@@ -2173,6 +2225,7 @@ function renderLeaderboards() {
   } else {
     expBtn.style.display = 'none';
   }
+  saveVbViewState();
 }
 
 /* Player Detail Sheet (<dialog>) */
@@ -2517,10 +2570,12 @@ document.getElementById('career-mode-btn').addEventListener('click', () => {
 });
 document.getElementById('view-cards').addEventListener('click', () => {
   rosterLayout = 'cards';
+  saveVbViewState();
   renderSeasonRoster();
 });
 document.getElementById('view-table').addEventListener('click', () => {
   rosterLayout = 'table';
+  saveVbViewState();
   renderSeasonRoster();
 });
 document.getElementById('roster-search').addEventListener('input', e => {
@@ -2562,6 +2617,7 @@ function renderAll() {
   } else {
     renderLeaderboards();
   }
+  saveVbViewState();
 
   if (VB_DATA.lastUpdated) {
     const dt = new Date(VB_DATA.lastUpdated);
