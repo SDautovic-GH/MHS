@@ -286,6 +286,8 @@
     .gsearch-input::placeholder { color: var(--text-tertiary); }
     .gsearch-results {
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 0.55rem;
       display: flex;
       flex-direction: column;
@@ -1243,6 +1245,8 @@
     .sheet-body {
       padding: 1.1rem 1.25rem 1.35rem;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 1.15rem;
@@ -2317,8 +2321,44 @@ function renderLeaderboards() {
   saveVbViewState();
 }
 
+/* Prevent background scroll chaining on iOS/Safari while a modal <dialog> is open */
+function bindDialogScrollGuard(dlg, scrollSelector) {
+  let startY = 0;
+  dlg.addEventListener('touchstart', e => {
+    if (e.touches && e.touches.length === 1) startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  dlg.addEventListener('touchmove', e => {
+    if (!dlg.open || !e.touches || e.touches.length !== 1) return;
+    const scroller = e.target.closest(scrollSelector);
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) {
+      e.preventDefault();
+      return;
+    }
+    const deltaY = e.touches[0].clientY - startY;
+    const atTop = scroller.scrollTop <= 0;
+    const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+    if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  dlg.addEventListener('wheel', e => {
+    if (!dlg.open) return;
+    const scroller = e.target.closest(scrollSelector);
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) {
+      e.preventDefault();
+      return;
+    }
+    const atTop = scroller.scrollTop <= 0 && e.deltaY < 0;
+    const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 && e.deltaY > 0;
+    if (atTop || atBottom) e.preventDefault();
+  }, { passive: false });
+}
+
 /* Player Detail Sheet (<dialog>) */
 const playerDialog = document.getElementById('player-dialog');
+bindDialogScrollGuard(playerDialog, '.sheet-body');
 if (!('closedBy' in HTMLDialogElement.prototype)) {
   const isOutside = (e, dlg) => {
     const r = dlg.getBoundingClientRect();
@@ -2545,6 +2585,7 @@ function openPlayerModal(careerKey) {
 
 /* Global All-Time Player Search (<dialog>) */
 const searchDialog = document.getElementById('search-dialog');
+bindDialogScrollGuard(searchDialog, '.gsearch-results');
 const globalSearchInput = document.getElementById('global-search-input');
 const globalSearchResults = document.getElementById('global-search-results');
 
