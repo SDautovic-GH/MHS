@@ -1196,8 +1196,13 @@
     }
 
     .sheet-head {
-      padding: 0.95rem 1.15rem;
-      background: radial-gradient(100% 140% at 0% 0%, var(--crimson-glow) 0%, transparent 60%), var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding: 0.78rem 1.05rem;
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
