@@ -272,72 +272,51 @@
       overscroll-behavior: contain;
     }
     .archive-list {
-      padding: 0.65rem 0.75rem 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
+      padding: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
     }
     .archive-item {
       width: 100%;
       border: 1px solid var(--border-hairline);
       background: var(--bg-surface-2);
       border-radius: 14px;
-      padding: 0.62rem 0.85rem;
+      padding: 0.72rem 0.5rem;
       cursor: pointer;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
-      text-align: left;
-      transition: border-color 0.14s, background 0.14s;
+      justify-content: center;
+      gap: 0.16rem;
+      text-align: center;
+      transition: border-color 0.14s, background 0.14s, transform 0.1s;
     }
-    .archive-item:hover { border-color: var(--border-strong); }
+    .archive-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-pill-hover);
+    }
+    .archive-item:active { transform: scale(0.97); }
     .archive-item.active {
       border-color: var(--crimson);
-      background: var(--crimson-soft);
-    }
-    .archive-item-main {
-      display: flex;
-      flex-direction: column;
-      gap: 0.14rem;
-      min-width: 0;
-    }
-    .archive-item-top {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
+      background: var(--crimson);
+      color: #ffffff;
     }
     .archive-yr {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      line-height: 1.15;
     }
     .archive-rec {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .archive-badge {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
     }
-    .archive-rank {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: var(--bg-pill);
-      color: var(--text-secondary);
-      white-space: nowrap;
-      flex-shrink: 0;
+    .archive-item.active .archive-rec {
+      color: rgba(255, 255, 255, 0.85);
     }
 
     /* Global Spotlight Search Dialog */
@@ -2755,27 +2734,17 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
 
 function openArchiveDialog(archiveYears) {
   document.getElementById('archive-dialog-sub').textContent =
-    `${archiveYears[archiveYears.length - 1]}–${archiveYears[0]} Varsity Archive · Tap any season`;
+    `${archiveYears[archiveYears.length - 1]}–${archiveYears[0]} Varsity Seasons`;
   const listEl = document.getElementById('archive-dialog-list');
   listEl.innerHTML = archiveYears.map(sk => {
     const s = VB_DATA.seasons[sk] || {};
     const isSel = viewMode === 'season' && selectedSeason === sk;
-    const po = s.postseason;
-    const poTag = po && po.shortLabel ? po.shortLabel : '';
-    const rk = s.rankings && s.rankings.stateRank ? `MA #${s.rankings.stateRank}` : '';
+    const tier = s.postseason && s.postseason.tier;
+    const icon = tier === 'champion' ? ' 🏆' : (tier === 'finalist' ? ' 🥈' : '');
     return `
       <button type="button" class="archive-item ${isSel ? 'active' : ''}" data-season="${sk}">
-        <span class="archive-item-main">
-          <span class="archive-item-top">
-            <span class="archive-yr">${sk}</span>
-            <span class="archive-rec">${escapeHtml(s.record || '—')}</span>
-          </span>
-          ${poTag ? `<span class="archive-badge">${escapeHtml(poTag)}</span>` : ''}
-        </span>
-        <span style="display:flex;align-items:center;gap:0.45rem;flex-shrink:0;">
-          ${rk ? `<span class="archive-rank">${rk}</span>` : ''}
-          <span class="row-chevron" aria-hidden="true">${isSel ? '✓' : '›'}</span>
-        </span>
+        <span class="archive-yr">${sk}${icon}</span>
+        <span class="archive-rec">${escapeHtml(s.record || '—')}</span>
       </button>
     `;
   }).join('');
