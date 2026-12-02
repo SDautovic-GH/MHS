@@ -14,9 +14,9 @@ Always consult the project documentation and sync utilities before modifying any
 | **[Documentation/MHS-PRD-v1.0.md](Documentation/MHS-PRD-v1.0.md)** | Product Requirements Document: architecture decisions, UI/mobile navigation spec, data pipeline, and guardrails. |
 | **[README.md](README.md)** | Core project overview, feature catalog, domain endpoints, and synchronization commands. |
 | **[index.html](index.html)** | The standalone Progressive Web App (monolithic, self-contained client UI, styling, and embedded runtime state). |
-| **[volleyball.html](volleyball.html)** | Standalone Girls' Volleyball 4-Year Performance Dashboard (`2023–2026+`), reachable from Standings (`mhs.dautovic.com/volleyball`). |
+| **[volleyball.html](volleyball.html)** | Standalone Girls' Volleyball Performance Dashboard (`2020–2026+`), reachable from Standings (`mhs.dautovic.com/volleyball`). |
 | **[build_index.py](build_index.py)** | Central season synchronizer: bundles `seasons/*.json` into `index.html` (`SEASONS_DATA`) and `volleyball_stats.json` into `volleyball.html` (`VOLLEYBALL_STATS`). |
-| **[volleyball_sync.py](volleyball_sync.py)** | Multi-season Girls' Volleyball MaxPreps Print stats & roster scraper (`2023–2026+`) producing `volleyball_stats.json`. |
+| **[volleyball_sync.py](volleyball_sync.py)** | Multi-season Girls' Volleyball MaxPreps Print stats & roster scraper (`2020–2026+`) producing `volleyball_stats.json`. |
 | **[update_data.py](update_data.py)** | Live cron scraper for active season schedules, scores, standings, and player rosters. |
 | **[extract_2025.py](extract_2025.py)** | Archive data extraction script for past seasons (Fall 2025). |
 | **[.github/workflows/update-scores.yml](.github/workflows/update-scores.yml)** | Automated GitHub Actions schedule scraper running 6 times daily. |

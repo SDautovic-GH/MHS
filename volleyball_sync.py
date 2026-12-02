@@ -21,6 +21,9 @@ SCHOOL_BASE = "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/volleyball"
 
 # Season keys map calendar fall year -> MaxPreps season slug (None = current live URL)
 VOLLEYBALL_SEASONS = [
+    ("2020", "20-21", "Fall 2020"),
+    ("2021", "21-22", "Fall 2021"),
+    ("2022", "22-23", "Fall 2022"),
     ("2023", "23-24", "Fall 2023"),
     ("2024", "24-25", "Fall 2024"),
     ("2025", "25-26", "Fall 2025"),
