@@ -20,7 +20,19 @@ from update_data import (
 SCHOOL_BASE = "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/volleyball"
 
 # Season keys map calendar fall year -> MaxPreps season slug (None = current live URL)
+# MaxPreps Melrose Girls' Volleyball digital archive starts in Fall 2009 (09-10)
 VOLLEYBALL_SEASONS = [
+    ("2009", "09-10", "Fall 2009"),
+    ("2010", "10-11", "Fall 2010"),
+    ("2011", "11-12", "Fall 2011"),
+    ("2012", "12-13", "Fall 2012"),
+    ("2013", "13-14", "Fall 2013"),
+    ("2014", "14-15", "Fall 2014"),
+    ("2015", "15-16", "Fall 2015"),
+    ("2016", "16-17", "Fall 2016"),
+    ("2017", "17-18", "Fall 2017"),
+    ("2018", "18-19", "Fall 2018"),
+    ("2019", "19-20", "Fall 2019"),
     ("2020", "20-21", "Fall 2020"),
     ("2021", "21-22", "Fall 2021"),
     ("2022", "22-23", "Fall 2022"),
