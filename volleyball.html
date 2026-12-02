@@ -1362,8 +1362,7 @@
     <nav class="nav-bar" aria-label="Season and leaderboard navigation">
       <div class="season-picker-row" id="season-picker-row"></div>
       <button type="button" class="career-mode-btn" id="career-mode-btn">
-        <span aria-hidden="true">🏆</span>
-        <span id="career-btn-label">4-Yr Career</span>
+        <span id="career-btn-label">Program Records</span>
       </button>
     </nav>
 
@@ -1510,11 +1509,12 @@ let selectedFilter = 'all';
 let rosterLayout = 'cards';
 let searchQuery = '';
 
-// Leaderboard state (default window computed dynamically from active team's longest-serving player)
+// Program Records state (defaults to All-Time 2009-2026)
 let lbStatKey = 'kills';
-let lbFromYear = '2023';
+let lbFromYear = '2009';
 let lbToYear = '2026';
 let lbWindowInitialized = false;
+let lbAlumniOnly = false;
 let lbExpanded = false;
 let lbSearchQuery = '';
 let activeModalMetric = 'kills';
@@ -1523,7 +1523,7 @@ function saveVbViewState() {
   try {
     SafeStorage.setItem('mhs_vb_state', JSON.stringify({
       viewMode, selectedSeason, selectedSeasonLeaderTab, rosterLayout,
-      lbStatKey, lbFromYear, lbToYear, lbExpanded
+      lbStatKey, lbFromYear, lbToYear, lbAlumniOnly, lbExpanded
     }));
     if (typeof history !== 'undefined' && history.replaceState) {
       const hash = viewMode === 'leaderboard'
@@ -1547,6 +1547,7 @@ function restoreVbViewState() {
       if (st.lbStatKey) lbStatKey = st.lbStatKey;
       if (st.lbFromYear && order.includes(st.lbFromYear)) { lbFromYear = st.lbFromYear; lbWindowInitialized = true; }
       if (st.lbToYear && order.includes(st.lbToYear)) { lbToYear = st.lbToYear; lbWindowInitialized = true; }
+      if (typeof st.lbAlumniOnly === 'boolean') lbAlumniOnly = st.lbAlumniOnly;
       if (typeof st.lbExpanded === 'boolean') lbExpanded = st.lbExpanded;
     }
   } catch (e) {}
@@ -1733,9 +1734,8 @@ function renderNavBar() {
     });
   }
 
-  const span = getLongestServingSpan();
   const careerBtn = document.getElementById('career-mode-btn');
-  document.getElementById('career-btn-label').textContent = `${span.years}-Yr Career & Top 50`;
+  document.getElementById('career-btn-label').textContent = 'Program Records';
   careerBtn.classList.toggle('active', viewMode === 'leaderboard');
 }
 
@@ -1870,7 +1870,7 @@ function renderSeasonLeaders() {
     const pct = Math.max(8, Math.round((val / maxV) * 100));
     return `
       <button type="button" class="spotlight-row" data-career="${escapeHtml(p.careerKey)}">
-        <span class="rank-num" style="${i === 0 ? 'color:var(--crimson)' : ''}">${i + 1}</span>
+        <span class="rank-num">${i + 1}</span>
         <div class="spot-main">
           <div class="spot-top-line">
             <span class="spot-name-wrap">
@@ -2166,30 +2166,28 @@ function renderLeaderboards() {
   if (!order.length) return;
   const firstYr = order[0];
   const lastYr = order[order.length - 1];
-  const span = getLongestServingSpan();
 
   if (!lbWindowInitialized) {
-    lbFromYear = span.from;
-    lbToYear = span.to;
+    lbFromYear = firstYr;
+    lbToYear = lastYr;
     lbWindowInitialized = true;
   }
 
-  // Preset window pills
+  // Preset window pills + Alumni Only filter
   const yearOffset = n => order[Math.max(0, order.length - n)] || firstYr;
   const presets = [
-    { label: 'Last 2 Yrs', from: yearOffset(2), to: lastYr },
-    { label: `${span.years} Yrs (Current Core)`, from: span.from, to: span.to },
-    { label: 'Last 5 Yrs', from: yearOffset(5), to: lastYr },
+    { label: `All-Time (${firstYr}–${lastYr})`, from: firstYr, to: lastYr },
     { label: 'Last 10 Yrs', from: yearOffset(10), to: lastYr },
-    { label: `All-Time (${firstYr}–${lastYr})`, from: firstYr, to: lastYr }
+    { label: 'Last 5 Yrs', from: yearOffset(5), to: lastYr }
   ];
 
   const wpEl = document.getElementById('lb-window-pills');
   wpEl.innerHTML = presets.map(p => {
     const active = lbFromYear === p.from && lbToYear === p.to;
     return `<button type="button" class="pill-btn ${active ? 'active' : ''}" data-from="${p.from}" data-to="${p.to}">${p.label}</button>`;
-  }).join('');
-  wpEl.querySelectorAll('.pill-btn').forEach(btn => {
+  }).join('') + `<button type="button" class="pill-btn ${lbAlumniOnly ? 'active' : ''}" id="lb-alumni-btn">Alumni Only</button>`;
+
+  wpEl.querySelectorAll('.pill-btn[data-from]').forEach(btn => {
     btn.addEventListener('click', () => {
       lbFromYear = btn.dataset.from;
       lbToYear = btn.dataset.to;
@@ -2197,6 +2195,14 @@ function renderLeaderboards() {
       renderLeaderboards();
     });
   });
+  const alumniBtn = document.getElementById('lb-alumni-btn');
+  if (alumniBtn) {
+    alumniBtn.addEventListener('click', () => {
+      lbAlumniOnly = !lbAlumniOnly;
+      lbExpanded = false;
+      renderLeaderboards();
+    });
+  }
 
   // Custom From / To dropdowns
   const fromSel = document.getElementById('lb-from');
@@ -2221,13 +2227,14 @@ function renderLeaderboards() {
   const winCount = order.filter(y => y >= lbFromYear && y <= lbToYear).length;
   const qualNote = cfg.minSa ? `min ${cfg.minSa} SA` : (cfg.minSp > 1 ? `min ${cfg.minSp} SP` : '');
 
-  document.getElementById('lb-title').textContent = `Top 50 — ${cfg.label}`;
+  document.getElementById('lb-title').textContent = `Program Records — ${cfg.label}`;
   document.getElementById('lb-subtitle').textContent =
-    `${lbFromYear}–${lbToYear} (${winCount} season${winCount === 1 ? '' : 's'})${qualNote ? ` · ${qualNote}` : ''} · Individual player totals`;
+    `${lbFromYear}–${lbToYear} (${winCount} season${winCount === 1 ? '' : 's'})${lbAlumniOnly ? ' · Completed Alumni Careers' : ''}${qualNote ? ` · ${qualNote}` : ''}`;
 
   const pool = computeWindowCareers(lbFromYear, lbToYear);
   const rankedAll = pool
     .filter(p => {
+      if (lbAlumniOnly && p.isActive) return false;
       if (cfg.minSp && (p.stats.sp || 0) < cfg.minSp) return false;
       if (cfg.minSa && (p.stats.sa || 0) < cfg.minSa) return false;
       return p.stats[cfg.key] != null && p.stats[cfg.key] > 0;
@@ -2256,11 +2263,10 @@ function renderLeaderboards() {
     const pct = cfg.key === 'servPct' ? Math.max(10, Math.min(100, val)) : Math.max(6, Math.round((val / maxV) * 100));
     return `
       <button type="button" class="spotlight-row" data-career="${escapeHtml(p.careerKey)}">
-        <span class="rank-num" style="${p.rank === 1 ? 'color:var(--crimson)' : ''}">${p.rank}</span>
+        <span class="rank-num">${p.rank}</span>
         <div class="spot-main">
           <div class="spot-top-line">
             <span class="spot-name-wrap">
-              ${p.isActive ? '<span class="active-dot" title="Active 2026 Roster"></span>' : ''}
               <span class="spot-name">${escapeHtml(p.fullName)}</span>
             </span>
             <span class="spot-metric-primary">${fmtNum(val, cfg.dec)} <span style="font-size:0.72rem;font-weight:600;color:var(--text-secondary)">${cfg.unit}</span></span>
