@@ -435,15 +435,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
+      gap: 0.45rem;
     }
 
     .season-picker-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.38rem;
+      display: contents;
     }
 
     .nav-pill {
@@ -490,6 +486,7 @@
     }
 
     .career-mode-btn {
+      margin-left: auto;
       border: 1px solid color-mix(in srgb, var(--accent-blue) 48%, transparent);
       background: color-mix(in srgb, var(--accent-blue) 16%, var(--bg-surface));
       color: var(--text-primary);
@@ -1457,6 +1454,7 @@
     }
 
     @media (max-width: 480px) {
+      .career-mode-btn { margin-left: 0; }
       .topbar-inner { padding: 0.52rem 0.55rem; gap: 0.4rem; }
       .topbar-left { gap: 0.42rem; }
       .back-pill { padding: 0.34rem 0.58rem; font-size: 0.78rem; }
@@ -1852,9 +1850,10 @@ function renderNavBar() {
   ).join('');
 
   if (archiveYears.length) {
+    const shortSpan = `'${archiveYears[0].slice(2)}–'${archiveYears[archiveYears.length - 1].slice(2)}`;
     const label = isArchiveSelected
       ? `${selectedSeason} (${VB_DATA.seasons[selectedSeason]?.record || ''}) ▾`
-      : `Earlier (${archiveYears[0]}–${archiveYears[archiveYears.length - 1]}) ▾`;
+      : `Earlier (${shortSpan}) ▾`;
     html += `<button type="button" class="nav-pill ${isArchiveSelected ? 'active' : ''}" id="archive-picker-btn" aria-haspopup="dialog">${escapeHtml(label)}</button>`;
   }
 
