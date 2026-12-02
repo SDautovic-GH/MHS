@@ -438,8 +438,27 @@
       gap: 0.45rem;
     }
 
-    .season-picker-row {
+    .season-quick-group,
+    .season-action-group {
       display: contents;
+    }
+
+    @media (max-width: 600px) {
+      .nav-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+      }
+      .season-quick-group,
+      .season-action-group {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: nowrap;
+      }
+      .career-mode-btn {
+        margin-left: 0;
+      }
     }
 
     .nav-pill {
@@ -1493,13 +1512,16 @@
   </header>
 
   <main class="shell">
-    <!-- Clean Season Bar: 2026, 2025, 2024 + Archive Dropdown + 4-Yr Career / Leaderboards -->
+    <!-- Clean Season Bar: Last 3 seasons + Earlier Archive Sheet + Program Records -->
     <nav class="nav-bar" aria-label="Season and leaderboard navigation">
-      <div class="season-picker-row" id="season-picker-row"></div>
-      <button type="button" class="career-mode-btn" id="career-mode-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-        <span id="career-btn-label">Program Records</span>
-      </button>
+      <div class="season-quick-group" id="season-quick-group"></div>
+      <div class="season-action-group">
+        <div id="archive-picker-slot" style="display:contents;"></div>
+        <button type="button" class="career-mode-btn" id="career-mode-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span id="career-btn-label">Program Records</span>
+        </button>
+      </div>
     </nav>
 
     <!-- ============ SINGLE-SEASON HOME VIEW ============ -->
@@ -1844,22 +1866,12 @@ function renderNavBar() {
   const archiveYears = order.slice(0, Math.max(0, order.length - 3)).reverse();
   const isArchiveSelected = viewMode === 'season' && archiveYears.includes(selectedSeason);
 
-  const row = document.getElementById('season-picker-row');
-  let html = quickYears.map(sk =>
+  const quickEl = document.getElementById('season-quick-group');
+  quickEl.innerHTML = quickYears.map(sk =>
     `<button type="button" class="nav-pill ${viewMode === 'season' && selectedSeason === sk ? 'active' : ''}" data-season="${sk}">${sk}</button>`
   ).join('');
 
-  if (archiveYears.length) {
-    const shortSpan = `'${archiveYears[0].slice(2)}–'${archiveYears[archiveYears.length - 1].slice(2)}`;
-    const label = isArchiveSelected
-      ? `${selectedSeason} (${VB_DATA.seasons[selectedSeason]?.record || ''}) ▾`
-      : `Earlier (${shortSpan}) ▾`;
-    html += `<button type="button" class="nav-pill ${isArchiveSelected ? 'active' : ''}" id="archive-picker-btn" aria-haspopup="dialog">${escapeHtml(label)}</button>`;
-  }
-
-  row.innerHTML = html;
-
-  row.querySelectorAll('.nav-pill[data-season]').forEach(btn => {
+  quickEl.querySelectorAll('.nav-pill[data-season]').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedSeason = btn.dataset.season;
       viewMode = 'season';
@@ -1868,9 +1880,16 @@ function renderNavBar() {
     });
   });
 
-  const archBtn = document.getElementById('archive-picker-btn');
-  if (archBtn) {
-    archBtn.addEventListener('click', () => openArchiveDialog(archiveYears));
+  const archSlot = document.getElementById('archive-picker-slot');
+  if (archiveYears.length) {
+    const shortSpan = `'${archiveYears[0].slice(2)}–'${archiveYears[archiveYears.length - 1].slice(2)}`;
+    const label = isArchiveSelected
+      ? `${selectedSeason} (${VB_DATA.seasons[selectedSeason]?.record || ''}) ▾`
+      : `Earlier (${shortSpan}) ▾`;
+    archSlot.innerHTML = `<button type="button" class="nav-pill ${isArchiveSelected ? 'active' : ''}" id="archive-picker-btn" aria-haspopup="dialog">${escapeHtml(label)}</button>`;
+    document.getElementById('archive-picker-btn').addEventListener('click', () => openArchiveDialog(archiveYears));
+  } else {
+    archSlot.innerHTML = '';
   }
 
   const careerBtn = document.getElementById('career-mode-btn');
