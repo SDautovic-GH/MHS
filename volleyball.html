@@ -913,8 +913,9 @@
       transform: scale(0.99);
     }
     .row-chevron {
-      color: var(--text-tertiary);
-      font-size: 1.05rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
       line-height: 1;
       text-align: right;
       transition: transform 0.14s ease, color 0.14s ease;
@@ -922,7 +923,7 @@
     .spotlight-row:hover .row-chevron,
     .player-card:hover .pc-chevron {
       color: var(--accent-blue);
-      transform: translateX(2px);
+      transform: translate(1.5px, -1.5px);
     }
 
     .rank-num {
@@ -1141,9 +1142,11 @@
     }
 
     .pc-chevron {
-      color: var(--text-tertiary);
-      font-size: 1.15rem;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
       flex-shrink: 0;
+      transition: transform 0.14s ease, color 0.14s ease;
     }
 
     .pc-metrics {
@@ -2045,7 +2048,7 @@ function renderSeasonLeaders() {
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
         </div>
-        <span class="row-chevron" aria-hidden="true">›</span>
+        <span class="row-chevron" aria-hidden="true">↗</span>
       </button>
     `;
   }).join('') || '<p class="section-sub">No qualifying stats recorded for this category.</p>';
@@ -2150,7 +2153,7 @@ function renderSeasonRoster() {
               <div class="pc-sub"><span>${escapeHtml([p.year, p.position].filter(Boolean).join(' · ') || 'Varsity')}</span></div>
             </div>
           </div>
-          <span class="pc-chevron" aria-hidden="true">›</span>
+          <span class="pc-chevron" aria-hidden="true">↗</span>
         </div>
         <div class="pc-metrics">
           ${metrics.map(m => `<div><div class="pc-m-label">${m.label}</div><div class="pc-m-val">${m.val}</div></div>`).join('')}
@@ -2176,7 +2179,7 @@ function renderSeasonRoster() {
         <td data-value="${escapeHtml(p.fullName)}">
           <button type="button" class="tbl-player-btn" data-career="${escapeHtml(p.careerKey)}">
             <span>
-              <span class="tbl-player-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)} <span style="color:var(--text-tertiary);font-weight:400;" aria-hidden="true">›</span></span>
+              <span class="tbl-player-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)} <span style="color:var(--text-secondary);font-size:0.78rem;font-weight:500;" aria-hidden="true">↗</span></span>
               <span class="tbl-player-sub">${escapeHtml([p.year, p.position].filter(Boolean).join(' · '))}</span>
             </span>
           </button>
@@ -2439,7 +2442,7 @@ function renderLeaderboards() {
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
         </div>
-        <span class="row-chevron" aria-hidden="true">›</span>
+        <span class="row-chevron" aria-hidden="true">↗</span>
       </button>
     `;
   }).join('') || '<p class="section-sub">No qualifying athletes found in this window.</p>';
