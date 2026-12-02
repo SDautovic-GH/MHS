@@ -725,9 +725,9 @@
       padding: 0.68rem 0.9rem;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 30px minmax(0, 1fr) auto;
+      grid-template-columns: 26px minmax(0, 1fr);
       align-items: center;
-      gap: 0.7rem;
+      gap: 0.65rem;
       text-align: left;
       transition: border-color 0.15s, transform 0.12s;
     }
@@ -744,25 +744,39 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .spot-main { min-width: 0; }
-    .spot-name-line {
+    .spot-main { min-width: 0; display: flex; flex-direction: column; gap: 0.28rem; }
+    .spot-top-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .spot-name-wrap {
       display: flex;
       align-items: center;
-      gap: 0.42rem;
-      margin-bottom: 0.3rem;
-      flex-wrap: wrap;
+      gap: 0.35rem;
+      min-width: 0;
     }
     .spot-name {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .spot-meta {
+    .spot-sub-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
       font-size: 0.72rem;
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .spot-meta {
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .active-dot {
       width: 7px;
@@ -785,20 +799,18 @@
       background: linear-gradient(90deg, var(--crimson), var(--accent-blue));
     }
 
-    .spot-metric {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
     .spot-metric-primary {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
     .spot-metric-sub {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      margin-top: 0.12rem;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .expand-btn {
@@ -1237,19 +1249,25 @@
     }
 
     @media (max-width: 600px) {
-      .shell { padding: 0.85rem 0.7rem 1.5rem; gap: 1rem; }
-      .hero-card { padding: 1.1rem; border-radius: 20px; }
-      .hero-record { font-size: 2.1rem; }
-      .surface { padding: 1rem 0.9rem; border-radius: 18px; }
+      .shell { padding: 0.7rem 0.55rem 1.5rem; gap: 0.9rem; }
+      .hero-card { padding: 1rem 0.9rem; border-radius: 20px; }
+      .hero-record { font-size: 2.05rem; }
+      .surface { padding: 0.95rem 0.65rem; border-radius: 18px; }
+      .spotlight-row { padding: 0.62rem 0.68rem; gap: 0.45rem; grid-template-columns: 20px minmax(0, 1fr); }
+      .player-card { padding: 0.8rem 0.82rem; }
       .sheet-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .impact-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 480px) {
-      .topbar-inner { padding: 0.55rem 0.7rem; }
+      .topbar-inner { padding: 0.52rem 0.55rem; gap: 0.4rem; }
+      .topbar-left { gap: 0.42rem; }
+      .back-pill { padding: 0.34rem 0.58rem; font-size: 0.78rem; }
+      .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 0.88rem; }
       .brand-sub { display: none; }
-      .brand-title { font-size: 0.92rem; }
+      .brand-title { font-size: 0.9rem; }
       .theme-label, .search-btn-label { display: none; }
+      .icon-pill-btn, .theme-btn { padding: 0.36rem 0.58rem; }
       .search-input { width: 100%; }
       .toolbar-right { width: 100%; justify-content: space-between; }
     }
@@ -1709,15 +1727,17 @@ function renderSeasonLeaders() {
       <button type="button" class="spotlight-row" data-career="${escapeHtml(p.careerKey)}">
         <span class="rank-num" style="${i === 0 ? 'color:var(--crimson)' : ''}">${i + 1}</span>
         <div class="spot-main">
-          <div class="spot-name-line">
-            <span class="spot-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)}</span>
+          <div class="spot-top-line">
+            <span class="spot-name-wrap">
+              <span class="spot-name">${p.jersey ? `#${escapeHtml(p.jersey)} ` : ''}${escapeHtml(p.fullName)}</span>
+            </span>
+            <span class="spot-metric-primary">${fmtNum(val, cfg.dec)} <span style="font-size:0.72rem;font-weight:600;color:var(--text-secondary)">${cfg.unit}</span></span>
+          </div>
+          <div class="spot-sub-line">
             <span class="spot-meta">${escapeHtml([p.year, p.position].filter(Boolean).join(' · '))}</span>
+            <span class="spot-metric-sub">${cfg.sub(p.stats)}</span>
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
-        </div>
-        <div class="spot-metric">
-          <div class="spot-metric-primary">${fmtNum(val, cfg.dec)} <span style="font-size:0.72rem;font-weight:600;color:var(--text-secondary)">${cfg.unit}</span></div>
-          <div class="spot-metric-sub">${cfg.sub(p.stats)}</div>
         </div>
       </button>
     `;
@@ -2122,16 +2142,18 @@ function renderLeaderboards() {
       <button type="button" class="spotlight-row" data-career="${escapeHtml(p.careerKey)}">
         <span class="rank-num">${p.rank}</span>
         <div class="spot-main">
-          <div class="spot-name-line">
-            ${p.isActive ? '<span class="active-dot" title="Active 2026 Roster"></span>' : ''}
-            <span class="spot-name">${escapeHtml(p.fullName)}</span>
+          <div class="spot-top-line">
+            <span class="spot-name-wrap">
+              ${p.isActive ? '<span class="active-dot" title="Active 2026 Roster"></span>' : ''}
+              <span class="spot-name">${escapeHtml(p.fullName)}</span>
+            </span>
+            <span class="spot-metric-primary">${fmtNum(val, cfg.dec)} <span style="font-size:0.72rem;font-weight:600;color:var(--text-secondary)">${cfg.unit}</span></span>
+          </div>
+          <div class="spot-sub-line">
             <span class="spot-meta">${escapeHtml(p.spanLabel)}</span>
+            <span class="spot-metric-sub">${cfg.sub(p.stats)}</span>
           </div>
           <div class="spot-bar-track"><div class="spot-bar-fill" style="width:${pct}%"></div></div>
-        </div>
-        <div class="spot-metric">
-          <div class="spot-metric-primary">${fmtNum(val, cfg.dec)} <span style="font-size:0.72rem;font-weight:600;color:var(--text-secondary)">${cfg.unit}</span></div>
-          <div class="spot-metric-sub">${cfg.sub(p.stats)}</div>
         </div>
       </button>
     `;
