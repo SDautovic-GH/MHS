@@ -245,6 +245,93 @@
     }
     .icon-pill-btn:hover { background: var(--bg-pill-hover); }
 
+    /* In-App Season Archive Picker (<dialog>) */
+    dialog#archive-dialog {
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      width: min(460px, calc(100vw - 1.25rem));
+      max-height: min(600px, calc(100dvh - 3rem));
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      margin: auto;
+    }
+    dialog#archive-dialog[open] {
+      display: block;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    dialog#archive-dialog:modal { overscroll-behavior: contain; }
+    dialog#archive-dialog::backdrop {
+      background: rgba(5, 7, 14, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .archive-list {
+      padding: 0.65rem 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .archive-item {
+      width: 100%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-2);
+      border-radius: 14px;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      text-align: left;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .archive-item:hover { border-color: var(--border-strong); }
+    .archive-item.active {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+    .archive-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+    .archive-yr {
+      font-size: 0.96rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .archive-rec {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .archive-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .archive-rank {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* Global Spotlight Search Dialog */
     dialog#search-dialog {
       padding: 0;
@@ -1500,6 +1587,20 @@
     <p class="footer-note" style="margin-top:0;"><a href="guide.html" class="mp-link">📖 User Guide &amp; Stat Glossary</a></p>
   </main>
 
+  <!-- In-App Season Archive Picker (<dialog>) -->
+  <dialog id="archive-dialog" closedby="any" aria-labelledby="archive-dialog-title">
+    <div class="sheet-head">
+      <div>
+        <h1 class="sheet-title" id="archive-dialog-title" style="font-size:1.05rem;">Earlier Seasons</h1>
+        <div class="sheet-sub" id="archive-dialog-sub">Select a season from the MaxPreps archive</div>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="sheet-close" autofocus aria-label="Close season picker">✕</button>
+      </form>
+    </div>
+    <div class="archive-list" id="archive-dialog-list"></div>
+  </dialog>
+
   <!-- Global All-Time Player Search (<dialog>) -->
   <dialog id="search-dialog" closedby="any" aria-labelledby="search-dialog-title">
     <h1 id="search-dialog-title" class="sr-only">Search Melrose Girls' Volleyball Players (2009–2026)</h1>
@@ -1737,22 +1838,15 @@ function renderNavBar() {
   ).join('');
 
   if (archiveYears.length) {
-    html += `<select class="archive-select ${isArchiveSelected ? 'active' : ''}" id="archive-season-select" aria-label="Earlier seasons archive">`;
-    html += `<option value="" ${!isArchiveSelected ? 'selected' : ''}>Earlier (${archiveYears[0]}–${archiveYears[archiveYears.length - 1]})</option>`;
-    for (const sk of archiveYears) {
-      const sObj = VB_DATA.seasons[sk] || {};
-      const rec = sObj.record;
-      const tier = sObj.postseason && sObj.postseason.tier;
-      const badge = tier === 'champion' ? ' · 🏆' : (tier === 'finalist' ? ' · 🥈' : '');
-      const rk = sObj.rankings && sObj.rankings.stateRank ? ` · MA #${sObj.rankings.stateRank}` : '';
-      html += `<option value="${sk}" ${isArchiveSelected && selectedSeason === sk ? 'selected' : ''}>${sk}${rec ? ` (${rec}${badge || rk})` : ''}</option>`;
-    }
-    html += `</select>`;
+    const label = isArchiveSelected
+      ? `${selectedSeason} (${VB_DATA.seasons[selectedSeason]?.record || ''}) ▾`
+      : `Earlier (${archiveYears[0]}–${archiveYears[archiveYears.length - 1]}) ▾`;
+    html += `<button type="button" class="nav-pill ${isArchiveSelected ? 'active' : ''}" id="archive-picker-btn" aria-haspopup="dialog">${escapeHtml(label)}</button>`;
   }
 
   row.innerHTML = html;
 
-  row.querySelectorAll('.nav-pill').forEach(btn => {
+  row.querySelectorAll('.nav-pill[data-season]').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedSeason = btn.dataset.season;
       viewMode = 'season';
@@ -1761,15 +1855,9 @@ function renderNavBar() {
     });
   });
 
-  const sel = document.getElementById('archive-season-select');
-  if (sel) {
-    sel.addEventListener('change', e => {
-      if (!e.target.value) return;
-      selectedSeason = e.target.value;
-      viewMode = 'season';
-      selectedFilter = 'all';
-      renderAll();
-    });
+  const archBtn = document.getElementById('archive-picker-btn');
+  if (archBtn) {
+    archBtn.addEventListener('click', () => openArchiveDialog(archiveYears));
   }
 
   const careerBtn = document.getElementById('career-mode-btn');
@@ -2596,6 +2684,58 @@ function openPlayerModal(careerKey) {
   renderPlayerModalBody(career);
   playerDialog.scrollTop = 0;
   if (!playerDialog.open) playerDialog.showModal();
+}
+
+/* In-App Season Archive Picker (<dialog>) */
+const archiveDialog = document.getElementById('archive-dialog');
+bindDialogScrollGuard(archiveDialog, '#archive-dialog');
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutArch = (e, dlg) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutArch = false;
+  archiveDialog.addEventListener('pointerdown', e => { pressedOutArch = isOutArch(e, archiveDialog); });
+  archiveDialog.addEventListener('pointerup', e => { if (pressedOutArch && isOutArch(e, archiveDialog)) archiveDialog.close(); });
+}
+
+function openArchiveDialog(archiveYears) {
+  document.getElementById('archive-dialog-sub').textContent =
+    `${archiveYears[archiveYears.length - 1]}–${archiveYears[0]} Varsity Archive · Tap any season`;
+  const listEl = document.getElementById('archive-dialog-list');
+  listEl.innerHTML = archiveYears.map(sk => {
+    const s = VB_DATA.seasons[sk] || {};
+    const isSel = viewMode === 'season' && selectedSeason === sk;
+    const po = s.postseason;
+    const poTag = po && po.shortLabel ? po.shortLabel : '';
+    const rk = s.rankings && s.rankings.stateRank ? `MA #${s.rankings.stateRank}` : '';
+    return `
+      <button type="button" class="archive-item ${isSel ? 'active' : ''}" data-season="${sk}">
+        <span class="archive-item-left">
+          <span class="archive-yr">${sk}</span>
+          <span class="archive-rec">${escapeHtml(s.record || '—')}</span>
+          ${poTag ? `<span class="archive-badge">${escapeHtml(poTag)}</span>` : ''}
+        </span>
+        <span style="display:flex;align-items:center;gap:0.45rem;">
+          ${rk ? `<span class="archive-rank">${rk}</span>` : ''}
+          <span class="row-chevron" aria-hidden="true">${isSel ? '✓' : '›'}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('.archive-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedSeason = btn.dataset.season;
+      viewMode = 'season';
+      selectedFilter = 'all';
+      archiveDialog.close();
+      renderAll();
+    });
+  });
+
+  archiveDialog.scrollTop = 0;
+  if (!archiveDialog.open) archiveDialog.showModal();
 }
 
 /* Global All-Time Player Search (<dialog>) */
