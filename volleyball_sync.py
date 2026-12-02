@@ -45,6 +45,23 @@ VOLLEYBALL_SEASONS = [
 
 ACTIVE_SEASON = "2026"
 
+# Head coach tenures by calendar fall year (start_year, end_year_or_None, coach_name).
+# When a coaching transition happens, close the prior tuple's end_year and append the new coach.
+COACH_TENURES = [
+    (2000, None, "Scott Celli"),
+]
+
+
+def get_head_coach(season_key):
+    try:
+        yr = int(season_key)
+    except (TypeError, ValueError):
+        return ""
+    for start_yr, end_yr, name in COACH_TENURES:
+        if yr >= start_yr and (end_yr is None or yr <= end_yr):
+            return name
+    return ""
+
 # Normalize MaxPreps name variations across seasons so career arcs unify cleanly
 PLAYER_NAME_ALIASES = {
     "danielladigiorgio": "danidigiorgio",
@@ -549,6 +566,7 @@ def sync_volleyball_stats(active_only=False):
             "season": season_key,
             "slug": slug or "26-27",
             "label": label,
+            "headCoach": get_head_coach(season_key),
             "record": record,
             "rankings": rankings,
             "postseason": postseason,
