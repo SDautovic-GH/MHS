@@ -2652,6 +2652,14 @@ document.addEventListener('keydown', e => {
 
 /* Global Event Wiring */
 document.getElementById('career-mode-btn').addEventListener('click', () => {
+  const order = VB_DATA.seasonsOrder || [];
+  if (order.length) {
+    lbFromYear = order[0];
+    lbToYear = order[order.length - 1];
+    lbWindowInitialized = true;
+  }
+  lbAlumniOnly = false;
+  lbExpanded = false;
   viewMode = 'leaderboard';
   renderAll();
 });
