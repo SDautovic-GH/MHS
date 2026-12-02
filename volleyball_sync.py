@@ -18,6 +18,7 @@ from update_data import (
 )
 
 SCHOOL_BASE = "https://www.maxpreps.com/ma/melrose/melrose-red-hawks/volleyball"
+MELROSE_SCHOOL_ID = "59f88996-4098-48a1-84b5-eee8e5e833b9"
 
 # Season keys map calendar fall year -> MaxPreps season slug (None = current live URL)
 # MaxPreps Melrose Girls' Volleyball digital archive starts in Fall 2009 (09-10)
@@ -94,16 +95,104 @@ def extract_career_key(profile_url, full_name):
     return "name:unknown"
 
 
-def fetch_season_record(slug):
-    url = f"{SCHOOL_BASE}/{slug}/schedule/" if slug else f"{SCHOOL_BASE}/schedule/"
+def fetch_season_rankings(slug):
+    url = f"{SCHOOL_BASE}/{slug}/rankings/" if slug else f"{SCHOOL_BASE}/rankings/"
+    out = {"stateRank": None, "divisionRank": None, "divisionName": ""}
     try:
         html = fetch_url(url, timeout=12)
         data = extract_next_data(html)
         if not data:
-            return ""
+            return out
+        rd = data.get("props", {}).get("pageProps", {}).get("rankingsData", {})
+        for ctx in rd.get("contexts", []):
+            cname = ctx.get("contextName", "")
+            for entry in ctx.get("entries", []):
+                if entry.get("schoolId") == MELROSE_SCHOOL_ID:
+                    if cname == "Massachusetts":
+                        out["stateRank"] = entry.get("rank")
+                    elif "Division" in cname:
+                        out["divisionRank"] = entry.get("rank")
+                        m = re.search(r"(Division\s+\d+)", cname)
+                        out["divisionName"] = m.group(1) if m else cname
+    except Exception:
+        pass
+    return out
+
+
+def derive_postseason_summary(season_key, bracket, games):
+    if season_key == "2020":
+        return {
+            "label": "No State Tournament (COVID-19)",
+            "shortLabel": "No Tournament",
+            "tier": "none",
+            "record": "",
+            "bracket": bracket or "Division 2",
+            "games": [],
+        }
+    if not games:
+        return None
+
+    wins = sum(1 for g in games if g["result"] == "W")
+    losses = sum(1 for g in games if g["result"] == "L")
+    div_short = re.sub(r"Division\s+", "Div. ", bracket or "Division 2")
+    yr_num = int(season_key) if season_key.isdigit() else 2026
+
+    if wins > 0 and losses == 0:
+        label = f"MIAA {div_short} State Champions"
+        short_label = "🏆 State Champs"
+        tier = "champion"
+    elif yr_num >= 2021:
+        if wins >= 4:
+            label, short_label, tier = f"MIAA {div_short} State Finalist", "🥈 State Finalist", "finalist"
+        elif wins == 3:
+            label, short_label, tier = f"MIAA {div_short} State Semifinalist", "Semifinalist", "deep"
+        elif wins == 2:
+            label, short_label, tier = f"MIAA {div_short} Quarterfinalist", "Quarterfinalist", "deep"
+        elif wins == 1:
+            label, short_label, tier = f"MIAA {div_short} Round of 16", "Round of 16", "playoff"
+        else:
+            label, short_label, tier = f"MIAA {div_short} Round of 32", "Round of 32", "playoff"
+    else:
+        if wins >= 5:
+            label, short_label, tier = f"MIAA {div_short} State Finalist", "🥈 State Finalist", "finalist"
+        elif wins >= 3:
+            label, short_label, tier = f"MIAA {div_short} North Finalist", "Sectional Finalist", "deep"
+        else:
+            label, short_label, tier = f"MIAA {div_short} Playoffs", f"Playoffs ({wins}-{losses})", "playoff"
+
+    return {
+        "label": label,
+        "shortLabel": short_label,
+        "tier": tier,
+        "record": f"{wins}-{losses}",
+        "bracket": bracket or "Division 2",
+        "games": games,
+    }
+
+
+def fetch_season_schedule_meta(season_key, slug):
+    url = f"{SCHOOL_BASE}/{slug}/schedule/" if slug else f"{SCHOOL_BASE}/schedule/"
+    record = ""
+    postseason = None
+    try:
+        html = fetch_url(url, timeout=12)
+        data = extract_next_data(html)
+        if not data:
+            return record, postseason
         pp = data.get("props", {}).get("pageProps", {})
+
+        t_by_cid = {}
+        bracket = ""
+        for t in pp.get("tournaments", []):
+            if t.get("isTournamentPlayOff"):
+                t_by_cid[t.get("contestId")] = t
+                if not bracket and t.get("bracketName"):
+                    bracket = t.get("bracketName")
+
         wins = losses = 0
+        playoff_games = []
         for c in pp.get("contests", []):
+            cid = c[1] if isinstance(c, list) and len(c) > 1 else ""
             teams = c[0] if isinstance(c, list) and len(c) > 0 and isinstance(c[0], list) else []
             mhs = next((t for t in teams if isinstance(t, list) and len(t) > 14 and "melrose" in str(t[14]).lower()), None)
             opp = next((t for t in teams if isinstance(t, list) and len(t) > 14 and "melrose" not in str(t[14]).lower()), None)
@@ -118,11 +207,18 @@ def fetch_season_record(slug):
                 wins += 1
             elif res == "L":
                 losses += 1
+            if cid in t_by_cid and res in ("W", "L"):
+                playoff_games.append({
+                    "result": res,
+                    "opponent": opp[14],
+                    "score": f"{m_sc}-{o_sc}" if m_sc is not None and o_sc is not None else "",
+                })
         if wins + losses > 0:
-            return f"{wins}-{losses}"
+            record = f"{wins}-{losses}"
+        postseason = derive_postseason_summary(season_key, bracket, playoff_games)
     except Exception:
         pass
-    return ""
+    return record, postseason
 
 
 def fetch_season_roster(slug):
@@ -436,7 +532,9 @@ def sync_volleyball_stats(active_only=False):
             continue
 
         updated = fetch_season_print_stats(slug, roster)
-        record = fetch_season_record(slug) or load_local_record_fallback(season_key)
+        record, postseason = fetch_season_schedule_meta(season_key, slug)
+        record = record or load_local_record_fallback(season_key)
+        rankings = fetch_season_rankings(slug)
 
         roster.sort(
             key=lambda p: (
@@ -452,10 +550,14 @@ def sync_volleyball_stats(active_only=False):
             "slug": slug or "26-27",
             "label": label,
             "record": record,
+            "rankings": rankings,
+            "postseason": postseason,
             "teamTotals": totals,
             "players": roster,
         }
-        print(f"  [✓] {label}: {len(roster)} players, {updated} stats, record={record or 'N/A'}")
+        rk_str = f"MA#{rankings['stateRank']}" if rankings.get("stateRank") else "N/A"
+        po_str = postseason["label"] if postseason else "—"
+        print(f"  [✓] {label}: {len(roster)} players, {updated} stats, record={record or 'N/A'}, {rk_str}, {po_str}")
 
     careers = build_careers(seasons_dict, seasons_order)
 

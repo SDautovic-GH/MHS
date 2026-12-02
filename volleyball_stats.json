@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01T19:12:04.366049",
+  "lastUpdated": "2026-12-01T19:51:03.841345",
   "activeSeason": "2026",
   "seasonsOrder": [
     "2009",
@@ -27,6 +27,35 @@
       "slug": "23-24",
       "label": "Fall 2023",
       "record": "20-5",
+      "rankings": {
+        "stateRank": 19,
+        "divisionRank": 4,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Quarterfinalist",
+        "shortLabel": "Quarterfinalist",
+        "tier": "deep",
+        "record": "2-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Scituate",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Billerica Memorial",
+            "score": "3-1"
+          },
+          {
+            "result": "L",
+            "opponent": "Canton",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 83,
         "kills": 874,
@@ -467,6 +496,30 @@
       "slug": "24-25",
       "label": "Fall 2024",
       "record": "19-5",
+      "rankings": {
+        "stateRank": 36,
+        "divisionRank": 10,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Round of 16",
+        "shortLabel": "Round of 16",
+        "tier": "playoff",
+        "record": "1-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Somerset Berkley Regional",
+            "score": "3-0"
+          },
+          {
+            "result": "L",
+            "opponent": "Longmeadow",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 73,
         "kills": 778,
@@ -965,6 +1018,25 @@
       "slug": "25-26",
       "label": "Fall 2025",
       "record": "13-8",
+      "rankings": {
+        "stateRank": 74,
+        "divisionRank": 21,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Round of 32",
+        "shortLabel": "Round of 32",
+        "tier": "playoff",
+        "record": "0-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "L",
+            "opponent": "Hingham",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 78,
         "kills": 802,
@@ -1448,6 +1520,35 @@
       "slug": "26-27",
       "label": "Fall 2026",
       "record": "18-5",
+      "rankings": {
+        "stateRank": 24,
+        "divisionRank": 8,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Quarterfinalist",
+        "shortLabel": "Quarterfinalist",
+        "tier": "deep",
+        "record": "2-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Westwood",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Dartmouth",
+            "score": "3-1"
+          },
+          {
+            "result": "L",
+            "opponent": "Canton",
+            "score": "0-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 79,
         "kills": 882,
@@ -1875,6 +1976,19 @@
       "slug": "20-21",
       "label": "Fall 2020",
       "record": "12-1",
+      "rankings": {
+        "stateRank": 32,
+        "divisionRank": 3,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "No State Tournament (COVID-19)",
+        "shortLabel": "No Tournament",
+        "tier": "none",
+        "record": "",
+        "bracket": "Division 2",
+        "games": []
+      },
       "teamTotals": {
         "setsPlayed": 38,
         "kills": 450,
@@ -2291,6 +2405,40 @@
       "slug": "21-22",
       "label": "Fall 2021",
       "record": "21-3",
+      "rankings": {
+        "stateRank": 11,
+        "divisionRank": 4,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 State Semifinalist",
+        "shortLabel": "Semifinalist",
+        "tier": "deep",
+        "record": "3-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Amherst-Pelham Regional",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "North Quincy",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Billerica Memorial",
+            "score": "3-2"
+          },
+          {
+            "result": "L",
+            "opponent": "Westborough",
+            "score": "0-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 79,
         "kills": 873,
@@ -2691,6 +2839,12 @@
       "slug": "22-23",
       "label": "Fall 2022",
       "record": "19-5",
+      "rankings": {
+        "stateRank": 23,
+        "divisionRank": 6,
+        "divisionName": "Division 2"
+      },
+      "postseason": null,
       "teamTotals": {
         "setsPlayed": 85,
         "kills": 908,
@@ -3107,6 +3261,12 @@
       "slug": "09-10",
       "label": "Fall 2009",
       "record": "22-2",
+      "rankings": {
+        "stateRank": 7,
+        "divisionRank": 3,
+        "divisionName": "Division 2"
+      },
+      "postseason": null,
       "teamTotals": {
         "setsPlayed": 76,
         "kills": 860,
@@ -3391,6 +3551,25 @@
       "slug": "10-11",
       "label": "Fall 2010",
       "record": "21-3",
+      "rankings": {
+        "stateRank": 13,
+        "divisionRank": 6,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Playoffs",
+        "shortLabel": "Playoffs (0-1)",
+        "tier": "playoff",
+        "record": "0-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "L",
+            "opponent": "Fairhaven",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 80,
         "kills": 840,
@@ -3715,6 +3894,30 @@
       "slug": "11-12",
       "label": "Fall 2011",
       "record": "23-2",
+      "rankings": {
+        "stateRank": 15,
+        "divisionRank": 6,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA State Div. 2 Playoffs",
+        "shortLabel": "Playoffs (1-1)",
+        "tier": "playoff",
+        "record": "1-1",
+        "bracket": "State Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Longmeadow",
+            "score": "3-2"
+          },
+          {
+            "result": "L",
+            "opponent": "Marlborough",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 82,
         "kills": 945,
@@ -4051,6 +4254,30 @@
       "slug": "12-13",
       "label": "Fall 2012",
       "record": "26-1",
+      "rankings": {
+        "stateRank": 4,
+        "divisionRank": 1,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 State Champions",
+        "shortLabel": "\ud83c\udfc6 State Champs",
+        "tier": "champion",
+        "record": "2-0",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Canton",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Longmeadow",
+            "score": "3-1"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 83,
         "kills": 979,
@@ -4421,6 +4648,12 @@
       "slug": "13-14",
       "label": "Fall 2013",
       "record": "21-3",
+      "rankings": {
+        "stateRank": 23,
+        "divisionRank": 12,
+        "divisionName": "Division 2"
+      },
+      "postseason": null,
       "teamTotals": {
         "setsPlayed": 77,
         "kills": 785,
@@ -4804,6 +5037,12 @@
       "slug": "14-15",
       "label": "Fall 2014",
       "record": "22-3",
+      "rankings": {
+        "stateRank": 17,
+        "divisionRank": 6,
+        "divisionName": "Division 2"
+      },
+      "postseason": null,
       "teamTotals": {
         "setsPlayed": 79,
         "kills": 941,
@@ -5299,6 +5538,40 @@
       "slug": "15-16",
       "label": "Fall 2015",
       "record": "22-4",
+      "rankings": {
+        "stateRank": 14,
+        "divisionRank": 6,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 North Finalist",
+        "shortLabel": "Sectional Finalist",
+        "tier": "deep",
+        "record": "3-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Greater Lawrence Tech",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Bedford",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Danvers",
+            "score": "3-0"
+          },
+          {
+            "result": "L",
+            "opponent": "Arlington Catholic",
+            "score": "1-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 82,
         "kills": 890,
@@ -5653,6 +5926,30 @@
       "slug": "16-17",
       "label": "Fall 2016",
       "record": "18-6",
+      "rankings": {
+        "stateRank": 26,
+        "divisionRank": 14,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Playoffs",
+        "shortLabel": "Playoffs (1-1)",
+        "tier": "playoff",
+        "record": "1-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Weston",
+            "score": "3-0"
+          },
+          {
+            "result": "L",
+            "opponent": "Winchester",
+            "score": "2-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 79,
         "kills": 817,
@@ -6018,6 +6315,50 @@
       "slug": "17-18",
       "label": "Fall 2017",
       "record": "24-3",
+      "rankings": {
+        "stateRank": 16,
+        "divisionRank": 5,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 State Finalist",
+        "shortLabel": "\ud83e\udd48 State Finalist",
+        "tier": "finalist",
+        "record": "5-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Whittier RVT",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "West Roxbury",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Arlington Catholic",
+            "score": "3-1"
+          },
+          {
+            "result": "W",
+            "opponent": "Danvers",
+            "score": "3-1"
+          },
+          {
+            "result": "W",
+            "opponent": "Minnechaug Regional",
+            "score": "3-2"
+          },
+          {
+            "result": "L",
+            "opponent": "Westborough",
+            "score": "2-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 95,
         "kills": 991,
@@ -6432,6 +6773,35 @@
       "slug": "18-19",
       "label": "Fall 2018",
       "record": "15-8",
+      "rankings": {
+        "stateRank": 50,
+        "divisionRank": 16,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Playoffs",
+        "shortLabel": "Playoffs (2-1)",
+        "tier": "playoff",
+        "record": "2-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Lynn Classical",
+            "score": "3-1"
+          },
+          {
+            "result": "W",
+            "opponent": "Wayland",
+            "score": "3-0"
+          },
+          {
+            "result": "L",
+            "opponent": "Lynnfield",
+            "score": "0-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 85,
         "kills": 845,
@@ -6819,6 +7189,35 @@
       "slug": "19-20",
       "label": "Fall 2019",
       "record": "21-4",
+      "rankings": {
+        "stateRank": 14,
+        "divisionRank": 3,
+        "divisionName": "Division 2"
+      },
+      "postseason": {
+        "label": "MIAA Div. 2 Playoffs",
+        "shortLabel": "Playoffs (2-1)",
+        "tier": "playoff",
+        "record": "2-1",
+        "bracket": "Division 2",
+        "games": [
+          {
+            "result": "W",
+            "opponent": "Whittier RVT",
+            "score": "3-0"
+          },
+          {
+            "result": "W",
+            "opponent": "Lynn Classical",
+            "score": "3-0"
+          },
+          {
+            "result": "L",
+            "opponent": "Lynnfield",
+            "score": "0-3"
+          }
+        ]
+      },
       "teamTotals": {
         "setsPlayed": 79,
         "kills": 918,
