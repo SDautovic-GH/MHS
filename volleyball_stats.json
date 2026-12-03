@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01T19:51:03.841345",
+  "lastUpdated": "2026-12-03T17:47:17.366142",
   "activeSeason": "2026",
   "seasonsOrder": [
     "2009",
@@ -1522,10 +1522,11 @@
       "season": "2026",
       "slug": "26-27",
       "label": "Fall 2026",
+      "headCoach": "Scott Celli",
       "record": "18-5",
       "rankings": {
-        "stateRank": 24,
-        "divisionRank": 8,
+        "stateRank": 23,
+        "divisionRank": 7,
         "divisionName": "Division 2"
       },
       "postseason": {
@@ -1972,8 +1973,7 @@
             "rPerM": 0.0
           }
         }
-      ],
-      "headCoach": "Scott Celli"
+      ]
     },
     "2020": {
       "season": "2020",
