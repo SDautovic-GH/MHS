@@ -12,6 +12,7 @@ Always consult the project documentation and sync utilities before modifying any
 | Document / Tool | Purpose |
 | :--- | :--- |
 | **[Documentation/MHS-PRD-v1.0.md](Documentation/MHS-PRD-v1.0.md)** | Product Requirements Document: architecture decisions, UI/mobile navigation spec, data pipeline, and guardrails. |
+| **[Documentation/Tasks.md](Documentation/Tasks.md)** | Rolling task registry: open follow-ups, blockers, and major completed milestones (maintained automatically by agents). |
 | **[README.md](README.md)** | Core project overview, feature catalog, domain endpoints, and synchronization commands. |
 | **[index.html](index.html)** | The standalone Progressive Web App (monolithic, self-contained client UI, styling, and embedded runtime state). |
 | **[volleyball.html](volleyball.html)** | Standalone Girls' Volleyball Performance Dashboard (`2009–2026+`), reachable from Standings (`mhs.dautovic.com/volleyball`). |
@@ -33,6 +34,7 @@ Always consult the project documentation and sync utilities before modifying any
 | **The "Calm App" Mandate** | In Today, Upcoming, and Scores views, UI elements must never jump or shift unexpectedly. Live background syncs must update silently without displacing the user's scroll position or reading state. |
 | **Pure Markdown Documentation** | Documentation files use pure Markdown tables (`\| Key \| Value \|`), never YAML front-matter (`--- ... ---`). File naming follows hyphenated conventions. |
 | **Comment & Code Hygiene** | Comments in code explain *why* or state an architectural invariant in 1–3 lines. Never include build numbers, personal timestamps, user quotes, or historical narration ("it used to be X"). Obsolete code is removed cleanly in the same commit. |
+| **Task Registry Maintenance** | Keep [Documentation/Tasks.md](Documentation/Tasks.md) updated automatically whenever open tasks/blockers are added or resolved, or when a major milestone ships (new features, scraper/data changes, UI redesigns). Keep open tasks in `Tasks.md` rather than scattering them across other docs, and skip logging minor one-off UI/CSS tweaks. |
 
 ---
 
