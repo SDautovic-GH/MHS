@@ -76,6 +76,17 @@
           }
         }
       }
+      try {
+        var z = parseInt(localStorage.getItem('mhs_app_zoom'), 10);
+        if (!isNaN(z) && z >= 100 && z <= 150) {
+          document.documentElement.style.setProperty('--app-zoom', String(z / 100));
+        }
+        var ts = localStorage.getItem('mhs_text_scale');
+        if (ts === 'large') {
+          document.documentElement.style.setProperty('--text-scale', '1.1176');
+          document.documentElement.setAttribute('data-text-scale', 'large');
+        }
+      } catch (e) {}
     })();
   </script>
 
@@ -83,19 +94,23 @@
     :root {
       color-scheme: dark light;
 
-      /* Dark Theme (Default - Apple Sports Midnight Obsidian) */
-      --bg-canvas: #070913;
-      --bg-surface: #101528;
-      --bg-surface-elevated: #17203c;
+      /* Dark Theme (Default - Pure Neutral Canvas with MHS Sport Accents) */
+      --bg-canvas: #0a0a0a;
+      --bg-surface: #111111;
+      --bg-surface-elevated: #181818;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
+      --hairline-header: #191919;
+      --hairline-item: #161616;
+      --pane-border: #1f1f1f;
       
       --text-primary: #f5f5f7;
       --text-secondary: #a1a1a6;
-      --text-muted: #6e6e73;
+      --text-muted: #71717a;
       
       --accent-blue: #0071e3;
       --accent-cyan: #2997ff;
+      accent-color: var(--accent-blue);
       
       --home-bg: rgba(48, 209, 88, 0.15);
       --home-text: #30d158;
@@ -138,25 +153,28 @@
       --tag-other-text: #cbd5e1;
       --tag-other-border: rgba(148, 163, 184, 0.28);
 
-      --search-bg: #161618;
+      --search-bg: #161616;
       --search-border: rgba(255, 255, 255, 0.1);
       --search-focus: #0071e3;
-      --pill-inactive-bg: #1c1c1e;
+      --pill-inactive-bg: #1a1a1a;
       --pill-inactive-text: #a1a1a6;
     }
 
     /* Light Theme (Applied strictly when data-theme is 'light') */
     :root[data-theme="light"] {
       color-scheme: light;
-      --bg-canvas: #f8fafc;
+      --bg-canvas: #f5f5f7;
       --bg-surface: #ffffff;
-      --bg-surface-elevated: #f1f5f9;
-      --border-subtle: #e2e8f0;
-      --border-highlight: #cbd5e1;
+      --bg-surface-elevated: #efeff4;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-highlight: rgba(0, 0, 0, 0.16);
+      --hairline-header: rgba(0, 0, 0, 0.08);
+      --hairline-item: rgba(0, 0, 0, 0.07);
+      --pane-border: rgba(0, 0, 0, 0.12);
       
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
+      --text-primary: #1c1c1e;
+      --text-secondary: #636366;
+      --text-muted: #8e8e93;
 
       --home-bg: #ecfdf5;
       --home-text: #059669;
@@ -195,29 +213,32 @@
       --tag-golf-text: #4f46e5;
       --tag-golf-border: #c7d2fe;
 
-      --tag-other-bg: #f8fafc;
-      --tag-other-text: #475569;
-      --tag-other-border: #e2e8f0;
+      --tag-other-bg: #f5f5f7;
+      --tag-other-text: #636366;
+      --tag-other-border: rgba(0, 0, 0, 0.1);
 
       --search-bg: #ffffff;
-      --search-border: #cbd5e1;
-      --search-focus: #2563eb;
-      --pill-inactive-bg: #f1f5f9;
-      --pill-inactive-text: #64748b;
+      --search-border: rgba(0, 0, 0, 0.14);
+      --search-focus: #0071e3;
+      --pill-inactive-bg: #efeff4;
+      --pill-inactive-text: #636366;
     }
 
     /* Explicit User Override: Dark */
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg-canvas: #070913;
-      --bg-surface: #101528;
-      --bg-surface-elevated: #17203c;
+      --bg-canvas: #0a0a0a;
+      --bg-surface: #111111;
+      --bg-surface-elevated: #181818;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
+      --hairline-header: #191919;
+      --hairline-item: #161616;
+      --pane-border: #1f1f1f;
       
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-muted: #71717a;
       
       --home-bg: rgba(16, 185, 129, 0.15);
       --home-text: #34d399;
@@ -260,11 +281,18 @@
       --tag-other-text: #cbd5e1;
       --tag-other-border: rgba(148, 163, 184, 0.28);
 
-      --search-bg: #131b2e;
-      --search-border: #233252;
-      --search-focus: #3b82f6;
-      --pill-inactive-bg: #1a243d;
-      --pill-inactive-text: #94a3b8;
+      --search-bg: #161616;
+      --search-border: rgba(255, 255, 255, 0.1);
+      --search-focus: #0071e3;
+      --pill-inactive-bg: #1a1a1a;
+      --pill-inactive-text: #a1a1a6;
+    }
+
+    @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
+      :root,
+      :root[data-theme="dark"] {
+        --bg-canvas: #000000;
+      }
     }
 
     * {
@@ -275,9 +303,12 @@
 
     :root {
       --header-height: 80px;
+      --app-zoom: 1;
+      --text-scale: 1;
     }
 
     html {
+      font-size: calc(16px * var(--app-zoom, 1));
       background-color: var(--bg-canvas);
       min-height: 100%;
       -webkit-text-size-adjust: 100%;
@@ -286,28 +317,225 @@
       max-width: 100vw;
     }
 
+    @media (max-resolution: 1.25dppx) {
+      html {
+        font-size: round(nearest, calc(16px * var(--app-zoom, 1)), 1px);
+      }
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 50% -5%, #161e3d 0%, #0d1226 45%, #070913 100%) fixed no-repeat;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-optical-sizing: auto;
       background-color: var(--bg-canvas);
+      background-image: radial-gradient(circle at 50% -5%, rgba(255, 255, 255, 0.04) 0%, transparent 52%);
+      background-attachment: fixed;
+      background-repeat: no-repeat;
       color: var(--text-primary);
       line-height: 1.5;
       min-height: 100vh;
       min-height: -webkit-fill-available;
-      padding-top: 0 !important;
+      padding-top: 0;
       padding-bottom: max(4rem, env(safe-area-inset-bottom) + 2rem);
       padding-left: 0;
       padding-right: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
       transition: background-color 0.2s ease, color 0.2s ease;
       overflow-x: clip;
       max-width: 100vw;
     }
 
+    @media (min-resolution: 1.5dppx) {
+      body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    }
+
     :root[data-theme="light"] body {
-      background: radial-gradient(circle at 50% -5%, #f1f5f9 0%, #f8fafc 45%, #f1f5f9 100%) fixed no-repeat;
-      background-color: #f8fafc;
+      background-color: var(--bg-canvas);
+      background-image: none;
+    }
+
+    /* Text Size scaling (Default vs Large) scoped to reading/card content */
+    html[data-text-scale="large"] .card-opponent { font-size: calc(1.05rem * var(--text-scale, 1.1176)); }
+    html[data-text-scale="large"] .standings-table td { font-size: calc(0.8rem * var(--text-scale, 1.1176)); }
+    html[data-text-scale="large"] .score-team-name { font-size: calc(0.95rem * var(--text-scale, 1.1176)); }
+    html[data-text-scale="large"] .card-meta-row,
+    html[data-text-scale="large"] .score-meta-row { font-size: calc(0.82rem * var(--text-scale, 1.1176)); }
+    html[data-text-scale="large"] .game-detail-sheet .apple-sheet-body p { font-size: calc(0.92rem * var(--text-scale, 1.1176)); }
+
+    /* Display Settings Trigger & Dialog */
+    .display-trigger-btn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-family: inherit;
+    }
+
+    dialog.display-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(calc(100vw - 32px), 420px);
+      border-radius: 16px;
+      border: 1px solid var(--border-highlight);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    dialog.display-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .display-dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 14px 20px;
+      border-bottom: 1px solid var(--hairline-header);
+    }
+    .display-dialog-title {
+      font-size: calc(20px * var(--app-zoom, 1));
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .display-dialog-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--pill-inactive-bg);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .display-dialog-close:hover {
+      background: var(--border-highlight);
+    }
+    .display-dialog-body {
+      padding: 16px 18px 20px;
+    }
+    .settings-group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 6px 6px;
+    }
+    .settings-list {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    :root[data-theme="light"] .settings-list {
+      background: rgba(120, 120, 128, 0.1);
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      position: relative;
+    }
+    .settings-row + .settings-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 14px;
+      height: 1px;
+      background: var(--hairline-item);
+    }
+    .settings-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .settings-row-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .settings-row-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+    .zoom-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .settings-pill-btn {
+      border-radius: 9999px;
+      border: none;
+      background: var(--pill-inactive-bg);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 6px 12px;
+      min-width: 34px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .settings-pill-btn:hover:not(:disabled) {
+      background: var(--border-highlight);
+    }
+    .settings-pill-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .zoom-readout {
+      min-width: 46px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+    .text-scale-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pill-inactive-bg);
+      border-radius: 9999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .text-scale-seg button {
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 650;
+      padding: 5px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .text-scale-seg button[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
+      dialog.display-dialog {
+        margin: auto auto 0;
+        width: 100vw;
+        max-width: 100vw;
+        border-radius: 18px 18px 0 0;
+        padding-bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      }
     }
 
     .container {
@@ -593,8 +821,8 @@
       flex: 1;
       height: 38px;
       justify-content: center;
-      background: transparent !important;
-      border: none !important;
+      background: transparent;
+      border: none;
       color: rgba(255, 255, 255, 0.52);
       padding: 0.35rem 0.25rem;
       font-size: 0.95rem;
@@ -609,7 +837,7 @@
       user-select: none;
       -webkit-user-select: none;
       box-sizing: border-box;
-      box-shadow: none !important;
+      box-shadow: none;
       outline: none;
     }
 
@@ -631,8 +859,8 @@
     .tab-button.active {
       color: #ffffff;
       font-weight: 750;
-      background: transparent !important;
-      box-shadow: none !important;
+      background: transparent;
+      box-shadow: none;
     }
     :root[data-theme="light"] .tab-button {
       color: rgba(15, 23, 42, 0.5);
@@ -642,8 +870,8 @@
     }
     :root[data-theme="light"] .tab-button.active {
       color: #0f172a;
-      background: transparent !important;
-      box-shadow: none !important;
+      background: transparent;
+      box-shadow: none;
     }
 
     .nav-badge {
@@ -900,7 +1128,7 @@
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 0.875rem;
+      font-size: 16px;
       font-weight: 500;
       min-width: 0;
     }
@@ -1213,7 +1441,7 @@
 
     /* Floating Quick-Action Button ("📍 Next Game") - permanently hidden per Apple Sports clean design */
     .floating-jump-btn {
-      display: none !important;
+      display: none;
       position: fixed;
       bottom: max(1.5rem, env(safe-area-inset-bottom) + 0.75rem);
       right: max(1.25rem, env(safe-area-inset-right));
@@ -1834,7 +2062,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: 9999px;
       padding: 0.5rem 1rem 0.5rem 2.4rem;
-      font-size: 0.875rem;
+      font-size: 16px;
       color: var(--text-primary);
       outline: none;
       transition: border-color 0.15s ease;
@@ -2066,12 +2294,16 @@
       display: none;
     }
 
+    .apple-sheet.game-detail-sheet .table-scroll-wrap {
+      max-height: 280px;
+    }
+
     @media (max-width: 640px) {
       :root {
         --header-height: 62px;
       }
       body {
-        padding-top: 0 !important;
+        padding-top: 0;
         padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
       }
       .mobile-bottom-nav {
@@ -2286,19 +2518,19 @@
         padding: 0.35rem 0.2rem;
         gap: 0.25rem;
         border-radius: 0;
-        background: transparent !important;
-        box-shadow: none !important;
+        background: transparent;
+        box-shadow: none;
       }
       .tab-button.active {
-        background: transparent !important;
-        box-shadow: none !important;
+        background: transparent;
+        box-shadow: none;
         color: #ffffff;
         font-weight: 750;
       }
       :root[data-theme="light"] .tab-button.active {
-        background: transparent !important;
+        background: transparent;
         color: #0f172a;
-        box-shadow: none !important;
+        box-shadow: none;
       }
       .nav-badge {
         font-size: 0.66rem;
@@ -2496,7 +2728,7 @@
         padding-bottom: max(2rem, env(safe-area-inset-bottom, 20px));
       }
       .apple-sheet.game-detail-sheet .table-scroll-wrap {
-        max-height: none !important;
+        max-height: none;
       }
       .apple-sheet-backdrop.active .apple-sheet {
         opacity: 1;
@@ -2599,22 +2831,22 @@
         padding: 0.3rem 0.15rem;
         gap: 0.2rem;
         border-radius: 0;
-        background: transparent !important;
-        box-shadow: none !important;
+        background: transparent;
+        box-shadow: none;
       }
       .tab-button span:first-child {
         font-size: inherit;
       }
       .tab-button.active {
-        background: transparent !important;
-        box-shadow: none !important;
+        background: transparent;
+        box-shadow: none;
         color: #ffffff;
         font-weight: 750;
       }
       :root[data-theme="light"] .tab-button.active {
-        background: transparent !important;
+        background: transparent;
         color: #0f172a;
-        box-shadow: none !important;
+        box-shadow: none;
       }
       .cd-box.cd-secs, .cd-colon.cd-secs-colon {
         display: none;
@@ -2945,9 +3177,9 @@
       border-color: rgba(59, 130, 246, 0.5);
       box-shadow: 0 4px 16px rgba(59, 130, 246, 0.18);
     }
-    .card.highlight-pulse {
+    .card.card.highlight-pulse {
       animation: targetCardPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      border-color: var(--accent-blue) !important;
+      border-color: var(--accent-blue);
     }
     @keyframes targetCardPulse {
       0% {
@@ -3355,8 +3587,8 @@
       cursor: pointer;
       transition: transform 0.15s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .card:active, .score-card:active {
-      transform: scale(0.982) !important;
+    .card.card:active, .score-card.score-card:active {
+      transform: scale(0.982);
     }
 
     /* Apple "My Sports" Quick-Pill Ribbon */
@@ -3445,7 +3677,7 @@
       padding: 0;
     }
     .day-strip-all-link:hover {
-      text-decoration: underline;
+      opacity: 0.78;
     }
     /* Apple-Style Schedule Scope Segmented Control: All Upcoming vs Today */
     .schedule-scope-toggle-bar {
@@ -3754,7 +3986,7 @@
     }
     .player-profile-link:hover {
       color: var(--accent-blue);
-      text-decoration: underline;
+      opacity: 0.85;
     }
 
     /* Modal Sub-navigation Toggle */
@@ -4018,6 +4250,11 @@
             <span class="picker-btn-text" id="picker-sport-title">All Sports</span>
           </div>
           <span class="picker-btn-chevron">▾</span>
+        </button>
+
+        <!-- Display Settings (App Zoom & Text Size) -->
+        <button class="apple-icon-circle-btn display-trigger-btn" id="display-settings-btn" onclick="openDisplaySettings()" title="Display settings" aria-label="Display settings" aria-haspopup="dialog">
+          Aa
         </button>
 
         <!-- Search Icon Button -->
@@ -5708,7 +5945,7 @@ function openGameDetailModal(sport, date, opp) {
         </span>
         <span style="font-size: 0.7rem; color: var(--accent-blue); font-weight: 700;">${pData.roster.length} Athletes</span>
       </div>
-      <div class="table-scroll-wrap" style="max-height: 280px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 12px;">
+      <div class="table-scroll-wrap" style="overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 12px;">
         <table class="standings-table" style="margin: 0;">
           <thead>
             <tr>
@@ -6268,7 +6505,7 @@ function renderDailyView() {
       container.innerHTML = `
         <div class="empty-state">
           <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem;">No upcoming games found</p>
-          <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">Looking for past match results? Check the <a href="#scores" onclick="switchTab('scores')" style="color: var(--accent-blue); text-decoration: underline; font-weight: 600;">🏁 Scores tab</a>.</p>
+          <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">Looking for past match results? Check the <a href="#scores" onclick="switchTab('scores')" style="color: var(--accent-blue); text-decoration: none; font-weight: 600;">🏁 Scores tab</a>.</p>
           <p style="font-size: 0.8rem; color: var(--text-muted);">Or try adjusting your search query, sport, or location filter.</p>
         </div>
       `;
@@ -7384,6 +7621,112 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Display Settings (App Zoom 100-150% + Text Size: Default / Large)
+const DISPLAY_ZOOM_KEY = 'mhs_app_zoom';
+const DISPLAY_TEXT_KEY = 'mhs_text_scale';
+const TEXT_SCALE_LARGE = 1.1176;
+
+function getAppZoom() {
+  const raw = parseInt(SafeStorage.getItem(DISPLAY_ZOOM_KEY), 10);
+  if (!isNaN(raw) && raw >= 100 && raw <= 150) return raw;
+  return 100;
+}
+
+function getTextScaleMode() {
+  return SafeStorage.getItem(DISPLAY_TEXT_KEY) === 'large' ? 'large' : 'default';
+}
+
+function applyDisplaySettings(zoomPct, textMode) {
+  const clamped = Math.max(100, Math.min(150, Math.round(zoomPct / 5) * 5));
+  document.documentElement.style.setProperty('--app-zoom', String(clamped / 100));
+  if (textMode === 'large') {
+    document.documentElement.style.setProperty('--text-scale', String(TEXT_SCALE_LARGE));
+    document.documentElement.setAttribute('data-text-scale', 'large');
+  } else {
+    document.documentElement.style.setProperty('--text-scale', '1');
+    document.documentElement.removeAttribute('data-text-scale');
+  }
+  const readout = document.getElementById('zoom-readout');
+  if (readout) readout.textContent = clamped + '%';
+  const minus = document.getElementById('zoom-minus-btn');
+  if (minus) minus.disabled = clamped <= 100;
+  const plus = document.getElementById('zoom-plus-btn');
+  if (plus) plus.disabled = clamped >= 150;
+  const btnDef = document.getElementById('text-scale-default');
+  const btnLrg = document.getElementById('text-scale-large');
+  if (btnDef) btnDef.setAttribute('aria-pressed', textMode === 'large' ? 'false' : 'true');
+  if (btnLrg) btnLrg.setAttribute('aria-pressed', textMode === 'large' ? 'true' : 'false');
+}
+
+function setAppZoom(zoomPct) {
+  const clamped = Math.max(100, Math.min(150, Math.round(zoomPct / 5) * 5));
+  SafeStorage.setItem(DISPLAY_ZOOM_KEY, String(clamped));
+  applyDisplaySettings(clamped, getTextScaleMode());
+}
+
+function adjustAppZoom(delta) {
+  setAppZoom(getAppZoom() + delta);
+}
+
+function setTextScale(mode) {
+  const next = mode === 'large' ? 'large' : 'default';
+  SafeStorage.setItem(DISPLAY_TEXT_KEY, next);
+  applyDisplaySettings(getAppZoom(), next);
+}
+
+function openDisplaySettings() {
+  applyDisplaySettings(getAppZoom(), getTextScaleMode());
+  const dlg = document.getElementById('display-settings-dialog');
+  if (!dlg) return;
+  if (!dlg.dataset.boundBackdrop) {
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) closeDisplaySettings();
+    });
+    dlg.dataset.boundBackdrop = '1';
+  }
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+}
+
+function closeDisplaySettings() {
+  const dlg = document.getElementById('display-settings-dialog');
+  if (dlg && dlg.open) dlg.close();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyDisplaySettings(getAppZoom(), getTextScaleMode());
+});
 </script>
+<dialog id="display-settings-dialog" class="display-dialog" closedby="any" aria-labelledby="display-dialog-title">
+  <div class="display-dialog-header">
+    <h2 id="display-dialog-title" class="display-dialog-title">Display</h2>
+    <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close display settings">×</button>
+  </div>
+  <div class="display-dialog-body">
+    <div class="settings-group-label">Readability</div>
+    <div class="settings-list">
+      <div class="settings-row">
+        <div class="settings-row-info">
+          <span class="settings-row-label">App Zoom</span>
+          <span class="settings-row-hint">Scales the full interface (100%–150%)</span>
+        </div>
+        <div class="zoom-stepper">
+          <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
+          <span class="zoom-readout" id="zoom-readout">100%</span>
+          <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-info">
+          <span class="settings-row-label">Text Size</span>
+          <span class="settings-row-hint">Card, table, and reading text</span>
+        </div>
+        <div class="text-scale-seg" role="group" aria-label="Text size">
+          <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>
+          <button type="button" id="text-scale-large" aria-pressed="false" onclick="setTextScale('large')">Large</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>
