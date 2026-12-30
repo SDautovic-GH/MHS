@@ -12,7 +12,7 @@
 
 ## 1. Immediate Next Steps / Active Sprint
 
-- None.
+- [ ] **Web Push Notifications (preferred over `.ics` reminders):** Add service worker (`sw.js`), Web Push subscription UI in **Settings**, and lightweight push backend (e.g., Cloudflare Worker + VAPID keys + KV) triggered by `update_data.py` / GitHub Actions for game-day alerts and final scores (supporting `My Teams` filtering and iOS Home Screen PWA install).
 
 ---
 
