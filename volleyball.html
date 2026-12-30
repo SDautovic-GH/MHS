@@ -684,7 +684,7 @@
     }
 
     .nav-pill {
-      border: 1px solid var(--border-hairline);
+      border: none;
       background: var(--bg-surface);
       color: var(--text-secondary);
       padding: 0.44rem 0.88rem;
@@ -695,10 +695,9 @@
       white-space: nowrap;
       transition: all 0.15s;
     }
-    .nav-pill:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .nav-pill:hover { color: var(--text-primary); }
     .nav-pill.active {
       background: var(--crimson);
-      border-color: var(--crimson);
       color: #fff;
     }
 
@@ -728,7 +727,7 @@
 
     .career-mode-btn {
       margin-left: auto;
-      border: 1px solid color-mix(in srgb, var(--accent-blue) 48%, transparent);
+      border: none;
       background: color-mix(in srgb, var(--accent-blue) 16%, var(--bg-surface));
       color: var(--text-primary);
       padding: 0.46rem 1.05rem;
@@ -745,12 +744,10 @@
     }
     .career-mode-btn:hover {
       background: color-mix(in srgb, var(--accent-blue) 26%, var(--bg-surface));
-      border-color: var(--accent-blue);
       transform: translateY(-1px);
     }
     .career-mode-btn.active {
       background: var(--accent-blue);
-      border-color: var(--accent-blue);
       color: #ffffff;
     }
 
@@ -1268,7 +1265,7 @@
       width: 100%;
       padding: 0.65rem 1rem;
       border-radius: 9999px;
-      border: 1px solid var(--border-hairline);
+      border: none;
       background: var(--bg-surface-2);
       color: var(--text-primary);
       font-size: 0.82rem;
@@ -1276,7 +1273,7 @@
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }
-    .expand-btn:hover { border-color: var(--border-strong); background: var(--bg-pill-hover); }
+    .expand-btn:hover { background: var(--bg-pill-hover); }
 
     /* Roster Toolbar */
     .roster-toolbar {
