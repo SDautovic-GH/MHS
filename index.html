@@ -5724,11 +5724,17 @@ const LOC_FILTER_OPTIONS = {
 };
 
 let currentSelectedSport = 'all';
-SafeStorage.removeItem('mhs_selected_sport'); // Always default to All Sports
+try {
+  const _initFavs = JSON.parse(SafeStorage.getItem('mhs_favorite_sports') || '[]');
+  if (Array.isArray(_initFavs) && _initFavs.length === 1 && typeof _initFavs[0] === 'string') {
+    currentSelectedSport = _initFavs[0];
+  }
+} catch (e) {}
+SafeStorage.removeItem('mhs_selected_sport'); // Use favorite or All Sports
 SafeStorage.removeItem('mhs_active_apple_tab'); // Always default to Today
 SafeStorage.removeItem('mhs_active_tab');
-let activeScoresSport = 'all';
-let activeStandingsSport = 'all';
+let activeScoresSport = currentSelectedSport;
+let activeStandingsSport = currentSelectedSport;
 let activeLocFilter = (typeof SafeStorage !== 'undefined' && SafeStorage.getItem('mhs_selected_location')) || 'all'; // 'all' | 'home' | 'away' | 'past' | 'fnl'
 let isSearchDrawerOpen = false;
 let selectedDayStripDate = null;
@@ -7746,10 +7752,17 @@ function toggleFavoriteSport(sportKey) {
   const favs = new Set(getFavoriteSports());
   if (favs.has(sportKey)) favs.delete(sportKey);
   else favs.add(sportKey);
-  SafeStorage.setItem(FAVORITE_SPORTS_KEY, JSON.stringify([...favs]));
+  const next = [...favs];
+  SafeStorage.setItem(FAVORITE_SPORTS_KEY, JSON.stringify(next));
   renderFavoriteSportsSettings();
-  if (typeof renderMySportsRibbons === 'function') renderMySportsRibbons();
-  if (typeof renderScoresView === 'function') renderScoresView();
+  if (next.length === 1 && typeof selectSport === 'function') {
+    selectSport(next[0]);
+  } else if (next.length === 0 && typeof selectSport === 'function') {
+    selectSport('all');
+  } else {
+    if (typeof renderMySportsRibbons === 'function') renderMySportsRibbons();
+    if (typeof renderScoresView === 'function') renderScoresView();
+  }
 }
 
 function setDefaultStartTab(tab) {
@@ -7879,7 +7892,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="settings-row settings-row-stack">
           <div class="settings-row-info">
             <span class="settings-row-label">My Teams</span>
-            <span class="settings-row-hint">Pinned first in ribbons and Scores</span>
+            <span class="settings-row-hint">Opens directly to 1 favorite, or pins multiple first</span>
           </div>
           <div class="fav-sports-grid" id="fav-sports-grid" role="group" aria-label="Favorite sports"></div>
         </div>
