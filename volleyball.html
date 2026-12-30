@@ -1785,10 +1785,6 @@
           <span aria-hidden="true">🔍</span>
           <span class="search-btn-label">Search</span>
         </button>
-        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <span id="theme-icon" aria-hidden="true">🌙</span>
-          <span class="theme-label" id="theme-label">Dark</span>
-        </button>
       </div>
     </div>
   </header>
@@ -2066,19 +2062,7 @@ function applyTheme(pref) {
     ? pref
     : (themeMedia && !themeMedia.matches ? 'light' : 'dark');
   document.documentElement.setAttribute('data-theme', effective);
-  const icon = document.getElementById('theme-icon');
-  const lbl = document.getElementById('theme-label');
-  if (pref === 'light') { icon.textContent = '☀️'; lbl.textContent = 'Light'; }
-  else if (pref === 'dark') { icon.textContent = '🌙'; lbl.textContent = 'Dark'; }
-  else { icon.textContent = '💻'; lbl.textContent = 'Auto'; }
 }
-
-document.getElementById('theme-toggle').addEventListener('click', () => {
-  const cur = SafeStorage.getItem('mhs_theme_preference') || 'auto';
-  const next = cur === 'auto' ? 'dark' : (cur === 'dark' ? 'light' : 'auto');
-  SafeStorage.setItem('mhs_theme_preference', next);
-  applyTheme(next);
-});
 
 if (themeMedia && themeMedia.addEventListener) {
   themeMedia.addEventListener('change', () => {
