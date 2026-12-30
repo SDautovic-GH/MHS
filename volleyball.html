@@ -235,7 +235,7 @@
     }
     .settings-list {
       background: rgba(255, 255, 255, 0.055);
-      border: 1px solid var(--border-hairline);
+      border: none;
       border-radius: 12px;
       overflow: hidden;
     }
@@ -3241,6 +3241,21 @@ function getTextScaleMode() {
   return SafeStorage.getItem(DISPLAY_TEXT_KEY) === 'large' ? 'large' : 'default';
 }
 
+function syncThemeSegUI() {
+  const mode = SafeStorage.getItem('mhs_theme_preference') || 'auto';
+  ['auto', 'light', 'dark'].forEach((m) => {
+    const el = document.getElementById('theme-opt-' + m);
+    if (el) el.setAttribute('aria-pressed', mode === m ? 'true' : 'false');
+  });
+}
+
+function setThemeMode(mode) {
+  const next = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+  SafeStorage.setItem('mhs_theme_preference', next);
+  if (typeof applyTheme === 'function') applyTheme(next);
+  syncThemeSegUI();
+}
+
 function applyDisplaySettings(zoomPct, textMode) {
   const clamped = Math.max(100, Math.min(150, Math.round(zoomPct / 5) * 5));
   document.documentElement.style.setProperty('--app-zoom', String(clamped / 100));
@@ -3261,6 +3276,7 @@ function applyDisplaySettings(zoomPct, textMode) {
   const btnLrg = document.getElementById('text-scale-large');
   if (btnDef) btnDef.setAttribute('aria-pressed', textMode === 'large' ? 'false' : 'true');
   if (btnLrg) btnLrg.setAttribute('aria-pressed', textMode === 'large' ? 'true' : 'false');
+  syncThemeSegUI();
 }
 
 function setAppZoom(zoomPct) {
@@ -3303,16 +3319,26 @@ document.addEventListener('DOMContentLoaded', () => {
   </script>
 <dialog id="display-settings-dialog" class="display-dialog" closedby="any" aria-labelledby="display-dialog-title">
   <div class="display-dialog-header">
-    <h2 id="display-dialog-title" class="display-dialog-title">Display</h2>
-    <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close display settings">×</button>
+    <h2 id="display-dialog-title" class="display-dialog-title">Settings</h2>
+    <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close settings">×</button>
   </div>
   <div class="display-dialog-body">
-    <div class="settings-group-label">Readability</div>
+    <div class="settings-group-label">Display</div>
     <div class="settings-list">
       <div class="settings-row">
         <div class="settings-row-info">
+          <span class="settings-row-label">Appearance</span>
+        </div>
+        <div class="text-scale-seg" role="group" aria-label="Appearance">
+          <button type="button" id="theme-opt-auto" aria-pressed="true" onclick="setThemeMode('auto')">Auto</button>
+          <button type="button" id="theme-opt-light" aria-pressed="false" onclick="setThemeMode('light')">Light</button>
+          <button type="button" id="theme-opt-dark" aria-pressed="false" onclick="setThemeMode('dark')">Dark</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-info">
           <span class="settings-row-label">App Zoom</span>
-          <span class="settings-row-hint">Scales the full interface (100%–150%)</span>
+          <span class="settings-row-hint">Full interface (100%–150%)</span>
         </div>
         <div class="zoom-stepper">
           <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
@@ -3323,7 +3349,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="settings-row">
         <div class="settings-row-info">
           <span class="settings-row-label">Text Size</span>
-          <span class="settings-row-hint">Card, table, and reading text</span>
+          <span class="settings-row-hint">Card &amp; table text</span>
         </div>
         <div class="text-scale-seg" role="group" aria-label="Text size">
           <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>

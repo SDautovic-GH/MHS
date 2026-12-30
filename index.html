@@ -428,9 +428,12 @@
       color: var(--text-muted);
       padding: 0 6px 6px;
     }
+    .settings-group + .settings-group {
+      margin-top: 16px;
+    }
     .settings-list {
       background: rgba(255, 255, 255, 0.055);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 12px;
       overflow: hidden;
     }
@@ -444,6 +447,11 @@
       gap: 12px;
       padding: 12px 14px;
       position: relative;
+    }
+    .settings-row-stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
     }
     .settings-row + .settings-row::before {
       content: "";
@@ -512,6 +520,15 @@
       padding: 3px;
       flex-shrink: 0;
     }
+    .text-scale-seg.seg-full {
+      display: flex;
+      width: 100%;
+    }
+    .text-scale-seg.seg-full button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
     .text-scale-seg button {
       border-radius: 9999px;
       border: none;
@@ -527,6 +544,42 @@
       background: var(--bg-surface);
       color: var(--text-primary);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .fav-sports-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fav-sport-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--pill-inactive-bg);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fav-sport-pill:hover {
+      color: var(--text-primary);
+    }
+    .fav-sport-pill[aria-pressed="true"] {
+      background: rgba(0, 113, 227, 0.22);
+      color: #60a5fa;
+    }
+    :root[data-theme="light"] .fav-sport-pill[aria-pressed="true"] {
+      background: rgba(0, 113, 227, 0.14);
+      color: #0071e3;
+    }
+    .fav-star-mark {
+      color: #fbbf24;
+      font-size: 0.72rem;
+      line-height: 1;
     }
     @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
       dialog.display-dialog {
@@ -5087,10 +5140,19 @@ function updateThemeUI() {
     }
   }
 
-  const color = effectiveIsDark ? '#0b0f19' : '#f8fafc';
+  const color = effectiveIsDark ? '#0a0a0a' : '#f5f5f7';
   if (metaThemeColor) {
     metaThemeColor.setAttribute('content', color);
   }
+  if (typeof syncSettingsControlsUI === 'function') {
+    syncSettingsControlsUI();
+  }
+}
+
+function setThemeMode(mode) {
+  currentThemeMode = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+  SafeStorage.setItem('mhs_theme_preference', currentThemeMode);
+  updateThemeUI();
 }
 
 function cycleTheme() {
@@ -5667,41 +5729,71 @@ let selectedDayStripDate = null;
 // ==========================================
 // Apple Sports "My Sports" Quick-Pill Ribbon
 // ==========================================
+function getFavoriteSports() {
+  try {
+    const raw = SafeStorage.getItem('mhs_favorite_sports');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function sortWithFavorites(list, keyFn) {
+  const favs = new Set(getFavoriteSports());
+  if (favs.size === 0) return list;
+  return [...list].sort((a, b) => {
+    const ka = keyFn(a);
+    const kb = keyFn(b);
+    if (ka === 'all') return -1;
+    if (kb === 'all') return 1;
+    const fa = favs.has(ka) ? 0 : 1;
+    const fb = favs.has(kb) ? 0 : 1;
+    return fa - fb;
+  });
+}
+
 function renderMySportsRibbons() {
   const calRibbon = document.getElementById('calendar-sport-ribbon');
   const scoresRibbon = document.getElementById('scores-sport-ribbon');
   const standingsRibbon = document.getElementById('standings-sport-ribbon');
+  const favs = new Set(getFavoriteSports());
+  const orderedSports = sortWithFavorites(ALL_SPORTS_LIST, s => s.key);
 
   if (calRibbon) {
-    calRibbon.innerHTML = ALL_SPORTS_LIST.map(s => {
+    calRibbon.innerHTML = orderedSports.map(s => {
       const isSel = currentSelectedSport === s.key;
       const label = s.key === 'all' ? 'All Sports' : s.name;
+      const star = favs.has(s.key) ? '<span class="fav-star-mark" aria-hidden="true">★</span>' : '';
       return `
         <button class="sport-ribbon-pill ${isSel ? 'active' : ''}" onclick="onRibbonPillClick('calendar', '${escapeQuotes(s.key)}')" aria-pressed="${isSel}">
-          <span>${s.icon}</span><span>${label}</span>
+          <span>${s.icon}</span><span>${label}</span>${star}
         </button>
       `;
     }).join('');
   }
 
   if (scoresRibbon) {
-    scoresRibbon.innerHTML = ALL_SPORTS_LIST.map(s => {
+    scoresRibbon.innerHTML = orderedSports.map(s => {
       const isSel = activeScoresSport === s.key;
       const label = s.key === 'all' ? 'All Sports' : s.name;
+      const star = favs.has(s.key) ? '<span class="fav-star-mark" aria-hidden="true">★</span>' : '';
       return `
         <button class="sport-ribbon-pill ${isSel ? 'active' : ''}" onclick="onRibbonPillClick('scores', '${escapeQuotes(s.key)}')" aria-pressed="${isSel}">
-          <span>${s.icon}</span><span>${label}</span>
+          <span>${s.icon}</span><span>${label}</span>${star}
         </button>
       `;
     }).join('');
   }
 
   if (standingsRibbon && typeof STANDINGS_SPORTS_LIST !== 'undefined') {
-    standingsRibbon.innerHTML = STANDINGS_SPORTS_LIST.map(s => {
+    const orderedStandings = sortWithFavorites(STANDINGS_SPORTS_LIST, s => s.key);
+    standingsRibbon.innerHTML = orderedStandings.map(s => {
       const isSel = activeStandingsSport === s.key;
+      const star = favs.has(s.key) ? '<span class="fav-star-mark" aria-hidden="true">★</span>' : '';
       return `
         <button class="sport-ribbon-pill ${isSel ? 'active' : ''}" onclick="onRibbonPillClick('standings', '${escapeQuotes(s.key)}')" aria-pressed="${isSel}">
-          <span>${s.icon}</span><span>${s.name}</span>
+          <span>${s.icon}</span><span>${s.name}</span>${star}
         </button>
       `;
     }).join('');
@@ -6970,7 +7062,7 @@ function renderScoresView() {
     const targetTitle = sportObj ? sportObj.sheetTitle : activeScoresSport;
     completed = completed.filter(e => e.sport === targetTitle || e.sport === activeScoresSport);
   } else {
-    // When "all" is active, iterate sports in standard order
+    // When "all" is active, iterate sports with favorites pinned first
     targetSportKeys = ALL_SPORTS_LIST.filter(s => s.key !== 'all').map(s => s.key);
     // Include any additional sport found in events
     completed.forEach(e => {
@@ -6978,6 +7070,7 @@ function renderScoresView() {
         targetSportKeys.push(e.sport);
       }
     });
+    targetSportKeys = sortWithFavorites(targetSportKeys, k => k);
   }
 
   if (countBadgeText) {
@@ -7296,6 +7389,10 @@ function getInitialTab() {
   if (saved === 'scores' || saved === 'standings') {
     return saved;
   }
+  const defaultStart = SafeStorage.getItem('mhs_default_start_tab');
+  if (validTabs.includes(defaultStart)) {
+    return defaultStart;
+  }
   return 'today';
 }
 
@@ -7597,9 +7694,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Display Settings (App Zoom 100-150% + Text Size: Default / Large)
+// Settings Sheet (Appearance, App Zoom 100-150%, Text Size, Default Start Tab, Favorite Sports)
 const DISPLAY_ZOOM_KEY = 'mhs_app_zoom';
 const DISPLAY_TEXT_KEY = 'mhs_text_scale';
+const DEFAULT_TAB_KEY = 'mhs_default_start_tab';
+const FAVORITE_SPORTS_KEY = 'mhs_favorite_sports';
 const TEXT_SCALE_LARGE = 1.1176;
 
 function getAppZoom() {
@@ -7610,6 +7709,51 @@ function getAppZoom() {
 
 function getTextScaleMode() {
   return SafeStorage.getItem(DISPLAY_TEXT_KEY) === 'large' ? 'large' : 'default';
+}
+
+function getDefaultStartTab() {
+  const val = SafeStorage.getItem(DEFAULT_TAB_KEY);
+  return ['today', 'upcoming', 'scores', 'standings'].includes(val) ? val : 'today';
+}
+
+function syncSettingsControlsUI() {
+  const theme = typeof currentThemeMode !== 'undefined' ? currentThemeMode : (SafeStorage.getItem('mhs_theme_preference') || 'auto');
+  ['auto', 'light', 'dark'].forEach((m) => {
+    const el = document.getElementById('theme-opt-' + m);
+    if (el) el.setAttribute('aria-pressed', theme === m ? 'true' : 'false');
+  });
+  const startTab = getDefaultStartTab();
+  ['today', 'upcoming', 'scores', 'standings'].forEach((t) => {
+    const el = document.getElementById('start-tab-' + t);
+    if (el) el.setAttribute('aria-pressed', startTab === t ? 'true' : 'false');
+  });
+  renderFavoriteSportsSettings();
+}
+
+function renderFavoriteSportsSettings() {
+  const grid = document.getElementById('fav-sports-grid');
+  if (!grid || typeof ALL_SPORTS_LIST === 'undefined') return;
+  const favs = new Set(getFavoriteSports());
+  grid.innerHTML = ALL_SPORTS_LIST.filter((s) => s.key !== 'all').map((s) => {
+    const isFav = favs.has(s.key);
+    return `<button type="button" class="fav-sport-pill" aria-pressed="${isFav}" onclick="toggleFavoriteSport('${escapeQuotes(s.key)}')"><span>${s.icon}</span><span>${s.name}</span>${isFav ? '<span class="fav-star-mark" aria-hidden="true">★</span>' : ''}</button>`;
+  }).join('');
+}
+
+function toggleFavoriteSport(sportKey) {
+  const favs = new Set(getFavoriteSports());
+  if (favs.has(sportKey)) favs.delete(sportKey);
+  else favs.add(sportKey);
+  SafeStorage.setItem(FAVORITE_SPORTS_KEY, JSON.stringify([...favs]));
+  renderFavoriteSportsSettings();
+  if (typeof renderMySportsRibbons === 'function') renderMySportsRibbons();
+  if (typeof renderScoresView === 'function') renderScoresView();
+}
+
+function setDefaultStartTab(tab) {
+  const valid = ['today', 'upcoming', 'scores', 'standings'].includes(tab) ? tab : 'today';
+  SafeStorage.setItem(DEFAULT_TAB_KEY, valid);
+  syncSettingsControlsUI();
 }
 
 function applyDisplaySettings(zoomPct, textMode) {
@@ -7632,6 +7776,7 @@ function applyDisplaySettings(zoomPct, textMode) {
   const btnLrg = document.getElementById('text-scale-large');
   if (btnDef) btnDef.setAttribute('aria-pressed', textMode === 'large' ? 'false' : 'true');
   if (btnLrg) btnLrg.setAttribute('aria-pressed', textMode === 'large' ? 'true' : 'false');
+  syncSettingsControlsUI();
 }
 
 function setAppZoom(zoomPct) {
@@ -7674,31 +7819,67 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <dialog id="display-settings-dialog" class="display-dialog" closedby="any" aria-labelledby="display-dialog-title">
   <div class="display-dialog-header">
-    <h2 id="display-dialog-title" class="display-dialog-title">Display</h2>
-    <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close display settings">×</button>
+    <h2 id="display-dialog-title" class="display-dialog-title">Settings</h2>
+    <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close settings">×</button>
   </div>
   <div class="display-dialog-body">
-    <div class="settings-group-label">Readability</div>
-    <div class="settings-list">
-      <div class="settings-row">
-        <div class="settings-row-info">
-          <span class="settings-row-label">App Zoom</span>
-          <span class="settings-row-hint">Scales the full interface (100%–150%)</span>
+    <div class="settings-group">
+      <div class="settings-group-label">Display</div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <span class="settings-row-label">Appearance</span>
+          </div>
+          <div class="text-scale-seg" role="group" aria-label="Appearance">
+            <button type="button" id="theme-opt-auto" aria-pressed="true" onclick="setThemeMode('auto')">Auto</button>
+            <button type="button" id="theme-opt-light" aria-pressed="false" onclick="setThemeMode('light')">Light</button>
+            <button type="button" id="theme-opt-dark" aria-pressed="false" onclick="setThemeMode('dark')">Dark</button>
+          </div>
         </div>
-        <div class="zoom-stepper">
-          <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
-          <span class="zoom-readout" id="zoom-readout">100%</span>
-          <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <span class="settings-row-label">App Zoom</span>
+            <span class="settings-row-hint">Full interface (100%–150%)</span>
+          </div>
+          <div class="zoom-stepper">
+            <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
+            <span class="zoom-readout" id="zoom-readout">100%</span>
+            <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <span class="settings-row-label">Text Size</span>
+            <span class="settings-row-hint">Card &amp; table text</span>
+          </div>
+          <div class="text-scale-seg" role="group" aria-label="Text size">
+            <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>
+            <button type="button" id="text-scale-large" aria-pressed="false" onclick="setTextScale('large')">Large</button>
+          </div>
         </div>
       </div>
-      <div class="settings-row">
-        <div class="settings-row-info">
-          <span class="settings-row-label">Text Size</span>
-          <span class="settings-row-hint">Card, table, and reading text</span>
+    </div>
+    <div class="settings-group">
+      <div class="settings-group-label">Preferences</div>
+      <div class="settings-list">
+        <div class="settings-row settings-row-stack">
+          <div class="settings-row-info">
+            <span class="settings-row-label">Default Start Tab</span>
+            <span class="settings-row-hint">Opens on this tab when visiting</span>
+          </div>
+          <div class="text-scale-seg seg-full" role="group" aria-label="Default start tab">
+            <button type="button" id="start-tab-today" aria-pressed="true" onclick="setDefaultStartTab('today')">Today</button>
+            <button type="button" id="start-tab-upcoming" aria-pressed="false" onclick="setDefaultStartTab('upcoming')">Upcoming</button>
+            <button type="button" id="start-tab-scores" aria-pressed="false" onclick="setDefaultStartTab('scores')">Scores</button>
+            <button type="button" id="start-tab-standings" aria-pressed="false" onclick="setDefaultStartTab('standings')">Standings</button>
+          </div>
         </div>
-        <div class="text-scale-seg" role="group" aria-label="Text size">
-          <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>
-          <button type="button" id="text-scale-large" aria-pressed="false" onclick="setTextScale('large')">Large</button>
+        <div class="settings-row settings-row-stack">
+          <div class="settings-row-info">
+            <span class="settings-row-label">My Teams</span>
+            <span class="settings-row-hint">Pinned first in ribbons and Scores</span>
+          </div>
+          <div class="fav-sports-grid" id="fav-sports-grid" role="group" aria-label="Favorite sports"></div>
         </div>
       </div>
     </div>
