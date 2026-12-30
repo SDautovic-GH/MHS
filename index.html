@@ -555,7 +555,7 @@
       right: 0;
       width: 100%;
       z-index: 1000;
-      background: rgba(7, 9, 19, 0.88);
+      background: rgba(10, 10, 10, 0.88);
       backdrop-filter: blur(28px) saturate(180%);
       -webkit-backdrop-filter: blur(28px) saturate(180%);
       border-bottom: 1px solid var(--border-subtle);
@@ -621,7 +621,7 @@
       font-weight: 850;
       letter-spacing: 0.035em;
       box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: none;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       flex-shrink: 0;
       line-height: 1;
@@ -846,7 +846,7 @@
     }
 
     .tab-button.active span:first-child {
-      border-bottom-color: currentColor;
+      border-bottom-color: transparent;
     }
 
     .tab-button:hover {
@@ -860,10 +860,10 @@
       box-shadow: none;
     }
     :root[data-theme="light"] .tab-button {
-      color: rgba(15, 23, 42, 0.5);
+      color: rgba(0, 0, 0, 0.5);
     }
     :root[data-theme="light"] .tab-button:hover {
-      color: rgba(15, 23, 42, 0.8);
+      color: rgba(17, 17, 17, 0.82);
     }
     :root[data-theme="light"] .tab-button.active {
       color: #0f172a;
@@ -889,7 +889,7 @@
     }
     :root[data-theme="light"] .nav-badge {
       background: rgba(0, 0, 0, 0.07);
-      color: rgba(15, 23, 42, 0.6);
+      color: rgba(0, 0, 0, 0.6);
     }
     :root[data-theme="light"] .tab-button.active .nav-badge {
       background: rgba(0, 0, 0, 0.14);
@@ -1486,10 +1486,10 @@
 
     /* Compact Live Next Game Countdown Ticker Banner - Apple Sports Roomy Card */
     .next-game-ticker {
-      background: linear-gradient(135deg, rgba(20, 28, 54, 0.85), rgba(12, 16, 32, 0.95));
+      background: linear-gradient(135deg, rgba(24, 24, 24, 0.92), rgba(15, 15, 15, 0.96));
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: none;
       border-radius: 20px;
       padding: 0.85rem 1.15rem;
       margin-bottom: 1rem;
@@ -1504,7 +1504,6 @@
       transition: all 0.18s cubic-bezier(0.32, 0.72, 0, 1);
     }
     .next-game-ticker:hover {
-      border-color: rgba(255, 255, 255, 0.24);
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
       transform: translateY(-1px);
     }
@@ -1512,12 +1511,11 @@
       transform: scale(0.99);
     }
     :root[data-theme="light"] .next-game-ticker {
-      background: linear-gradient(135deg, #ffffff, #f8fafc);
-      border-color: #cbd5e1;
+      background: #ffffff;
+      border: none;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
     }
     :root[data-theme="light"] .next-game-ticker:hover {
-      border-color: #94a3b8;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     }
     .next-game-ticker::before {
@@ -1547,7 +1545,7 @@
     .ticker-pulse-badge {
       background: rgba(239, 68, 68, 0.18);
       color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: none;
       font-size: 0.685rem;
       font-weight: 800;
       padding: 0.22rem 0.65rem;
@@ -1750,12 +1748,12 @@
     .special-game-badge.thanksgiving {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.25));
       color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      border: none;
     }
     .special-game-badge.rivalry {
       background-color: rgba(239, 68, 68, 0.18);
       color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: none;
     }
 
     /* Header Link Buttons (MMTV & Venues) */
@@ -1976,7 +1974,7 @@
       bottom: max(1.5rem, env(safe-area-inset-bottom) + 0.75rem);
       left: 50%;
       transform: translateX(-50%) translateY(100px);
-      background-color: rgba(15, 23, 42, 0.96);
+      background-color: rgba(17, 17, 17, 0.96);
       color: #ffffff;
       border: 1px solid var(--accent-blue);
       padding: 0.65rem 1.25rem;
@@ -2118,7 +2116,7 @@
     }
 
     .card {
-      background: rgba(16, 21, 40, 0.7);
+      background: rgba(17, 17, 17, 0.75);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -2220,20 +2218,18 @@
       font-size: 0.725rem;
       padding: 0.22rem 0.65rem;
       border-radius: 9999px;
-      border: 1px solid transparent;
+      border: none;
       letter-spacing: 0.04em;
     }
 
     .location-badge.home {
       background-color: var(--home-bg);
       color: var(--home-text);
-      border-color: var(--home-border);
     }
 
     .location-badge.away {
       background-color: var(--away-bg);
       color: var(--away-text);
-      border-color: var(--away-border);
     }
 
     .venue-detail {
@@ -2317,7 +2313,7 @@
         max-width: 320px;
         padding: 3px 4px;
         border-radius: 9999px;
-        background: rgba(20, 26, 42, 0.72);
+        background: rgba(20, 20, 20, 0.78);
         border: 0.5px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 0 rgba(255, 255, 255, 0.16);
         -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.06);
@@ -2355,7 +2351,7 @@
         color: #60a5fa;
       }
       :root[data-theme="light"] .mobile-bottom-btn {
-        color: rgba(15, 23, 42, 0.68);
+        color: rgba(17, 17, 17, 0.7);
       }
       :root[data-theme="light"] .mobile-bottom-btn.active {
         background: rgba(37, 99, 235, 0.12);
@@ -2886,22 +2882,22 @@
     .score-badge.win {
       background-color: rgba(16, 185, 129, 0.15);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: none;
     }
     .score-badge.loss {
       background-color: rgba(239, 68, 68, 0.15);
       color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: none;
     }
     .score-badge.tie {
       background-color: rgba(148, 163, 184, 0.15);
       color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      border: none;
     }
     .score-badge.pending {
       background-color: var(--bg-surface);
       color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
+      border: none;
     }
     .score-status-text {
       font-size: 0.7rem;
@@ -2931,7 +2927,7 @@
       align-items: center;
       gap: 0.45rem;
       background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 12px;
       padding: 0.45rem 0.75rem;
       font-size: 0.8rem;
@@ -2998,11 +2994,10 @@
       padding: 0.35rem 0.95rem;
       border-radius: 9999px;
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       transition: all 0.15s ease;
     }
     .standings-ext-link:hover {
-      border-color: var(--accent-blue);
       color: #fff;
       background-color: var(--accent-blue);
     }
@@ -3153,12 +3148,12 @@
     .gameday-pill.today {
       background-color: rgba(56, 189, 248, 0.18);
       color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: none;
     }
     .gameday-pill.next {
       background-color: rgba(59, 130, 246, 0.18);
       color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.35);
+      border: none;
     }
     .card.is-target-day {
       border-color: rgba(59, 130, 246, 0.5);
@@ -3243,7 +3238,7 @@
     }
     .scores-sport-group-card {
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
@@ -3292,7 +3287,7 @@
       padding: 0.22rem 0.65rem;
       border-radius: 9999px;
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       color: var(--text-secondary);
       letter-spacing: 0.02em;
     }
@@ -3407,12 +3402,12 @@
     .score-home-away-tag.home {
       background-color: var(--home-bg);
       color: var(--home-text);
-      border: 1px solid var(--home-border);
+      border: none;
     }
     .score-home-away-tag.away {
       background-color: var(--away-bg);
       color: var(--away-text);
-      border: 1px solid var(--away-border);
+      border: none;
     }
     .score-status-badge {
       font-size: 0.725rem;
@@ -3425,22 +3420,22 @@
     .score-status-badge.win {
       background-color: rgba(16, 185, 129, 0.18);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: none;
     }
     .score-status-badge.loss {
       background-color: rgba(239, 68, 68, 0.18);
       color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: none;
     }
     .score-status-badge.tie {
       background-color: rgba(245, 158, 11, 0.18);
       color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border: none;
     }
     .score-status-badge.final {
       background-color: var(--bg-surface-elevated);
       color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
+      border: none;
     }
     .score-card-body {
       display: flex;
@@ -3484,7 +3479,7 @@
     .score-opp-badge {
       background-color: var(--bg-surface-elevated);
       color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
+      border: none;
       font-size: 0.65rem;
       font-weight: 700;
       padding: 0.15rem 0.55rem;
@@ -3558,14 +3553,13 @@
       padding: 0.2rem 0.6rem;
       border-radius: 9999px;
       background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: none;
       font-weight: 600;
       transition: all 0.15s ease;
     }
     .score-footer-venue a:hover {
       background-color: var(--accent-blue);
       color: #fff;
-      border-color: var(--accent-blue);
       text-decoration: none;
     }
 
@@ -4026,7 +4020,7 @@
       align-items: center;
       padding: 0.35rem 0.8rem;
       background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 9999px;
       min-width: 52px;
     }
