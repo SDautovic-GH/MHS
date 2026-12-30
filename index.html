@@ -530,15 +530,21 @@
       border-radius: 9999px;
       padding: 3px;
       flex-shrink: 0;
+      max-width: 100%;
     }
     .text-scale-seg.seg-full {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
     }
     .text-scale-seg.seg-full button {
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 0.82rem;
+      width: 100%;
+      min-width: 0;
+      padding: 7px 10px;
+      font-size: 0.85rem;
     }
     .text-scale-seg button {
       border-radius: 9999px;
@@ -550,6 +556,7 @@
       padding: 5px 12px;
       cursor: pointer;
       white-space: nowrap;
+      touch-action: manipulation;
     }
     .text-scale-seg button[aria-pressed="true"] {
       background: var(--bg-surface);
@@ -574,6 +581,7 @@
       padding: 6px 11px;
       cursor: pointer;
       white-space: nowrap;
+      touch-action: manipulation;
       transition: background 0.15s ease, color 0.15s ease;
     }
     .fav-sport-pill:hover {
@@ -597,12 +605,21 @@
         margin: auto auto 0;
         width: 100vw;
         max-width: 100vw;
-        max-height: 88dvh;
-        border-radius: 18px 18px 0 0;
+        max-height: 92dvh;
+        border: none;
+        border-radius: 20px 20px 0 0;
         padding-bottom: 0;
       }
       .display-dialog-body {
-        padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
+        overflow-x: hidden;
+        padding: 14px 16px max(28px, calc(env(safe-area-inset-bottom, 20px) + 12px));
+      }
+      .settings-row {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .settings-pill-btn {
+        touch-action: manipulation;
       }
     }
 

@@ -349,12 +349,22 @@
         margin: auto auto 0;
         width: 100vw;
         max-width: 100vw;
-        max-height: 88dvh;
-        border-radius: 18px 18px 0 0;
+        max-height: 92dvh;
+        border: none;
+        border-radius: 20px 20px 0 0;
         padding-bottom: 0;
       }
       .display-dialog-body {
-        padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));
+        overflow-x: hidden;
+        padding: 14px 16px max(28px, calc(env(safe-area-inset-bottom, 20px) + 12px));
+      }
+      .settings-row {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .settings-pill-btn,
+      .text-scale-seg button {
+        touch-action: manipulation;
       }
     }
 
