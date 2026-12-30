@@ -5036,6 +5036,13 @@ const SafeStorage = {
 };
 
 let currentSeason = SafeStorage.getItem('mhs_selected_season') || '2026';
+
+// Settings constants declared before any top-level initialization to prevent TDZ errors
+const DISPLAY_ZOOM_KEY = 'mhs_app_zoom';
+const DISPLAY_TEXT_KEY = 'mhs_text_scale';
+const DEFAULT_TAB_KEY = 'mhs_default_start_tab';
+const FAVORITE_SPORTS_KEY = 'mhs_favorite_sports';
+const TEXT_SCALE_LARGE = 1.1176;
 if (!SEASONS_DATA[currentSeason]) {
   const available = Object.keys(SEASONS_DATA).sort();
   currentSeason = available.length > 0 ? available[available.length - 1] : '2026';
@@ -7695,11 +7702,6 @@ if (typeof window !== 'undefined') {
 }
 
 // Settings Sheet (Appearance, App Zoom 100-150%, Text Size, Default Start Tab, Favorite Sports)
-const DISPLAY_ZOOM_KEY = 'mhs_app_zoom';
-const DISPLAY_TEXT_KEY = 'mhs_text_scale';
-const DEFAULT_TAB_KEY = 'mhs_default_start_tab';
-const FAVORITE_SPORTS_KEY = 'mhs_favorite_sports';
-const TEXT_SCALE_LARGE = 1.1176;
 
 function getAppZoom() {
   const raw = parseInt(SafeStorage.getItem(DISPLAY_ZOOM_KEY), 10);
