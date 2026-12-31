@@ -390,21 +390,24 @@
     dialog.display-dialog {
       margin: auto;
       padding: 0;
-      width: min(calc(100vw - 32px), 420px);
-      max-height: min(88dvh, 720px);
+      width: min(calc(100vw - 32px), 840px);
+      height: min(84vh, 660px);
+      max-height: min(84vh, 660px);
       border-radius: 16px;
-      border: 1px solid var(--border-highlight);
-      background: var(--bg-surface);
+      border: 1px solid var(--hairline-header);
+      background: var(--bg-canvas);
       color: var(--text-primary);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
       overflow: hidden;
+      container-type: inline-size;
+      container-name: settings-shell;
     }
     dialog.display-dialog[open] {
       display: flex;
       flex-direction: column;
     }
     dialog.display-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
@@ -412,9 +415,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 14px 16px 14px 20px;
+      background: var(--bg-surface);
       border-bottom: 1px solid var(--hairline-header);
       flex-shrink: 0;
+    }
+    .settings-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .settings-back-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: none;
+      background: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      font-size: calc(15px * var(--app-zoom, 1));
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .settings-back-btn:hover {
+      background: var(--btn-secondary-hover);
     }
     .display-dialog-title {
       font-size: calc(20px * var(--app-zoom, 1));
@@ -429,23 +459,161 @@
       border: none;
       background: var(--btn-secondary-bg);
       color: var(--btn-secondary-fg);
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .display-dialog-close:hover {
-      background: var(--border-highlight);
+      background: var(--btn-secondary-hover);
+      color: var(--text-primary);
+    }
+    .settings-layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .settings-sidebar {
+      width: 228px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-inline-end: 1px solid var(--hairline-header);
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .settings-nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .settings-nav-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px 4px;
+    }
+    .settings-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: calc(15px * var(--app-zoom, 1));
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .settings-nav-item:hover {
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text-primary);
+    }
+    :root[data-theme="light"] .settings-nav-item:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+    .settings-nav-item.active {
+      background: color-mix(in srgb, var(--btn-primary-bg) 16%, transparent);
+      color: #60a5fa;
+      font-weight: 600;
+    }
+    :root[data-theme="light"] .settings-nav-item.active {
+      background: color-mix(in srgb, var(--btn-primary-bg) 12%, transparent);
+      color: #1d56b8;
+    }
+    .settings-nav-label {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .settings-nav-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+    .settings-nav-chevron {
+      display: none;
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0.7;
+    }
+    .settings-version-stamp {
+      margin-top: auto;
+      padding: 10px 10px 0;
+      font-size: 11px;
+      color: var(--text-muted);
     }
     .display-dialog-body {
-      padding: 16px 18px 20px;
+      padding: 20px 24px 28px;
       flex: 1;
+      min-width: 0;
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+      background: var(--bg-canvas);
+    }
+    .settings-section {
+      display: none;
+    }
+    .settings-section.active {
+      display: block;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .settings-section.active {
+        animation: settingsSectionFade 120ms ease-out;
+      }
+      @keyframes settingsSectionFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    }
+    .settings-section-header {
+      margin-bottom: 16px;
+    }
+    .settings-section-title {
+      font-size: calc(20px * var(--app-zoom, 1));
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 0 0 3px;
+    }
+    .settings-section-subtitle {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .settings-about-link {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: calc(15px * var(--app-zoom, 1));
+      white-space: nowrap;
+    }
+    .settings-about-link:hover {
+      opacity: 0.85;
     }
     .settings-group-label {
       font-size: 0.72rem;
@@ -619,19 +787,105 @@
       font-size: 0.72rem;
       line-height: 1;
     }
+    @container settings-shell (max-width: 679px) {
+      .settings-sidebar {
+        width: 100%;
+        border-inline-end: none;
+        padding: 14px 14px 20px;
+        background: var(--bg-canvas);
+      }
+      .settings-nav-item {
+        min-height: 46px;
+        padding: 10px 14px;
+        font-size: calc(16px * var(--app-zoom, 1));
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--text-primary);
+      }
+      :root[data-theme="light"] .settings-nav-item {
+        background: rgba(120, 120, 128, 0.1);
+      }
+      .settings-nav-item.active {
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      :root[data-theme="light"] .settings-nav-item.active {
+        background: rgba(120, 120, 128, 0.1);
+      }
+      .settings-nav-chevron {
+        display: inline;
+      }
+      dialog.display-dialog[data-mobile-level="root"] .display-dialog-body {
+        display: none;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .settings-sidebar {
+        display: none;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .settings-back-btn {
+        display: inline-flex;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .display-dialog-title {
+        display: none;
+      }
+      .display-dialog-body {
+        padding: 16px 16px 24px;
+      }
+    }
     @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
       dialog.display-dialog {
-        margin: auto auto 0;
+        margin: 0;
         width: 100vw;
         max-width: 100vw;
-        max-height: 92dvh;
+        height: 100dvh;
+        max-height: 100dvh;
         border: none;
-        border-radius: 20px 20px 0 0;
-        padding-bottom: 0;
+        border-radius: 0;
+      }
+      .display-dialog-header {
+        padding-top: max(14px, env(safe-area-inset-top, 14px));
+      }
+      .settings-sidebar {
+        width: 100%;
+        border-inline-end: none;
+        padding: 14px 16px max(28px, calc(env(safe-area-inset-bottom, 20px) + 12px));
+        background: var(--bg-canvas);
+      }
+      .settings-nav-item {
+        min-height: 46px;
+        padding: 10px 14px;
+        font-size: calc(16px * var(--app-zoom, 1));
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--text-primary);
+      }
+      :root[data-theme="light"] .settings-nav-item {
+        background: rgba(120, 120, 128, 0.1);
+      }
+      .settings-nav-item.active {
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      :root[data-theme="light"] .settings-nav-item.active {
+        background: rgba(120, 120, 128, 0.1);
+      }
+      .settings-nav-chevron {
+        display: inline;
+      }
+      dialog.display-dialog[data-mobile-level="root"] .display-dialog-body {
+        display: none;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .settings-sidebar {
+        display: none;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .settings-back-btn {
+        display: inline-flex;
+      }
+      dialog.display-dialog[data-mobile-level="detail"] .display-dialog-title {
+        display: none;
       }
       .display-dialog-body {
         overflow-x: hidden;
-        padding: 14px 16px max(28px, calc(env(safe-area-inset-bottom, 20px) + 12px));
+        padding: 16px 16px max(28px, calc(env(safe-area-inset-bottom, 20px) + 12px));
       }
       .settings-row {
         flex-wrap: wrap;
@@ -7912,10 +8166,56 @@ function setTextScale(mode) {
   applyDisplaySettings(getAppZoom(), next);
 }
 
-function openDisplaySettings() {
+let activeSettingsSection = 'display';
+
+function selectSettingsSection(sectionId, navigateDetail = false) {
+  activeSettingsSection = sectionId;
+  document.querySelectorAll('#display-settings-dialog .settings-nav-item').forEach(btn => {
+    const isActive = btn.dataset.section === sectionId;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+  });
+  document.querySelectorAll('#display-settings-dialog .settings-section').forEach(sec => {
+    sec.classList.toggle('active', sec.id === 'settings-sec-' + sectionId);
+  });
+  const dlg = document.getElementById('display-settings-dialog');
+  if (dlg && navigateDetail) {
+    dlg.dataset.mobileLevel = 'detail';
+  }
+}
+
+function settingsBackToRoot() {
+  const dlg = document.getElementById('display-settings-dialog');
+  if (dlg) dlg.dataset.mobileLevel = 'root';
+}
+
+function updateSettingsNavCounts() {
+  const countEl = document.getElementById('settings-fav-count');
+  if (countEl && typeof getFavoriteSports === 'function') {
+    const n = getFavoriteSports().length;
+    countEl.textContent = n > 0 ? String(n) : '';
+  }
+  const seasonEl = document.getElementById('settings-active-season');
+  if (seasonEl && typeof currentSeason !== 'undefined') {
+    seasonEl.textContent = 'Fall ' + currentSeason;
+  }
+  const swEl = document.getElementById('settings-sw-status');
+  if (swEl) {
+    swEl.textContent = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'Cached & ready' : 'Standard';
+  }
+}
+
+function openDisplaySettings(sectionId) {
   applyDisplaySettings(getAppZoom(), getTextScaleMode());
+  updateSettingsNavCounts();
   const dlg = document.getElementById('display-settings-dialog');
   if (!dlg) return;
+  if (sectionId) {
+    selectSettingsSection(sectionId, true);
+  } else {
+    selectSettingsSection(activeSettingsSection || 'display', false);
+    dlg.dataset.mobileLevel = 'root';
+  }
   if (!dlg.dataset.boundBackdrop) {
     dlg.addEventListener('click', (e) => {
       if (e.target === dlg) closeDisplaySettings();
@@ -7934,83 +8234,162 @@ document.addEventListener('DOMContentLoaded', () => {
   applyDisplaySettings(getAppZoom(), getTextScaleMode());
 });
 </script>
-<dialog id="display-settings-dialog" class="display-dialog" closedby="any" aria-labelledby="display-dialog-title">
+<dialog id="display-settings-dialog" class="display-dialog" data-mobile-level="root" closedby="any" aria-labelledby="display-dialog-title">
   <div class="display-dialog-header">
-    <h2 id="display-dialog-title" class="display-dialog-title">Settings</h2>
+    <div class="settings-header-left">
+      <button type="button" class="settings-back-btn" onclick="settingsBackToRoot()" aria-label="Back to Settings">‹ Settings</button>
+      <h2 id="display-dialog-title" class="display-dialog-title">Settings</h2>
+    </div>
     <button type="button" class="display-dialog-close" onclick="closeDisplaySettings()" aria-label="Close settings">×</button>
   </div>
-  <div class="display-dialog-body">
-    <div class="settings-group">
-      <div class="settings-group-label">Display</div>
-      <div class="settings-list">
-        <div class="settings-row">
-          <div class="settings-row-info">
-            <span class="settings-row-label">Appearance</span>
-          </div>
-          <div class="text-scale-seg" role="group" aria-label="Appearance">
-            <button type="button" id="theme-opt-auto" aria-pressed="true" onclick="setThemeMode('auto')">Auto</button>
-            <button type="button" id="theme-opt-light" aria-pressed="false" onclick="setThemeMode('light')">Light</button>
-            <button type="button" id="theme-opt-dark" aria-pressed="false" onclick="setThemeMode('dark')">Dark</button>
-          </div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-info">
-            <span class="settings-row-label">App Zoom</span>
-            <span class="settings-row-hint">Full interface (100%–150%)</span>
-          </div>
-          <div class="zoom-stepper">
-            <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
-            <span class="zoom-readout" id="zoom-readout">100%</span>
-            <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
-          </div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-row-info">
-            <span class="settings-row-label">Text Size</span>
-            <span class="settings-row-hint">Card &amp; table text</span>
-          </div>
-          <div class="text-scale-seg" role="group" aria-label="Text size">
-            <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>
-            <button type="button" id="text-scale-large" aria-pressed="false" onclick="setTextScale('large')">Large</button>
-          </div>
-        </div>
+  <div class="settings-layout">
+    <nav class="settings-sidebar" aria-label="Settings sections">
+      <div class="settings-nav-group">
+        <div class="settings-nav-group-label">General</div>
+        <button type="button" class="settings-nav-item active" data-section="display" aria-current="page" onclick="selectSettingsSection('display', true)">
+          <span class="settings-nav-label">Display</span>
+          <span class="settings-nav-meta"><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="preferences" onclick="selectSettingsSection('preferences', true)">
+          <span class="settings-nav-label">Preferences</span>
+          <span class="settings-nav-meta"><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
+        </button>
       </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-label">Preferences</div>
-      <div class="settings-list">
-        <div class="settings-row settings-row-stack">
-          <div class="settings-row-info">
-            <span class="settings-row-label">Default Start Tab</span>
-            <span class="settings-row-hint">Opens on this tab when visiting</span>
-          </div>
-          <div class="text-scale-seg seg-full" role="group" aria-label="Default start tab">
-            <button type="button" id="start-tab-today" aria-pressed="true" onclick="setDefaultStartTab('today')">Today</button>
-            <button type="button" id="start-tab-upcoming" aria-pressed="false" onclick="setDefaultStartTab('upcoming')">Upcoming</button>
-            <button type="button" id="start-tab-scores" aria-pressed="false" onclick="setDefaultStartTab('scores')">Scores</button>
-            <button type="button" id="start-tab-standings" aria-pressed="false" onclick="setDefaultStartTab('standings')">Standings</button>
-          </div>
-        </div>
-        <div class="settings-row settings-row-stack">
-          <div class="settings-row-info">
-            <span class="settings-row-label">My Teams</span>
-            <span class="settings-row-hint">Opens directly to 1 favorite, or pins multiple first</span>
-          </div>
-          <div class="fav-sports-grid" id="fav-sports-grid" role="group" aria-label="Favorite sports"></div>
-        </div>
+      <div class="settings-nav-group">
+        <div class="settings-nav-group-label">Teams &amp; Alerts</div>
+        <button type="button" class="settings-nav-item" data-section="teams" onclick="selectSettingsSection('teams', true)">
+          <span class="settings-nav-label">My Teams</span>
+          <span class="settings-nav-meta"><span id="settings-fav-count"></span><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
+        </button>
+        <button type="button" class="settings-nav-item" data-section="alerts" onclick="selectSettingsSection('alerts', true)">
+          <span class="settings-nav-label">Alerts</span>
+          <span class="settings-nav-meta"><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
+        </button>
       </div>
-    </div>
-    <div class="settings-group">
-      <div class="settings-group-label">Alerts</div>
-      <div class="settings-list">
-        <div class="settings-row">
-          <div class="settings-row-info">
-            <span class="settings-row-label">Game-Day Notifications</span>
-            <span class="settings-row-hint" id="push-status-hint">Requires push backend configuration</span>
-          </div>
-          <button type="button" class="settings-pill-btn" id="push-toggle-btn" onclick="togglePushNotifications()" disabled>Off</button>
-        </div>
+      <div class="settings-nav-group">
+        <div class="settings-nav-group-label">About</div>
+        <button type="button" class="settings-nav-item" data-section="about" onclick="selectSettingsSection('about', true)">
+          <span class="settings-nav-label">Data &amp; Offline</span>
+          <span class="settings-nav-meta"><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
+        </button>
       </div>
+      <div class="settings-version-stamp">MHS Sports &bull; v1.0</div>
+    </nav>
+    <div class="display-dialog-body">
+      <section class="settings-section active" id="settings-sec-display">
+        <div class="settings-section-header">
+          <h3 class="settings-section-title">Display</h3>
+          <p class="settings-section-subtitle">Theme, interface zoom, and reading size</p>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Appearance</span>
+            </div>
+            <div class="text-scale-seg" role="group" aria-label="Appearance">
+              <button type="button" id="theme-opt-auto" aria-pressed="true" onclick="setThemeMode('auto')">Auto</button>
+              <button type="button" id="theme-opt-light" aria-pressed="false" onclick="setThemeMode('light')">Light</button>
+              <button type="button" id="theme-opt-dark" aria-pressed="false" onclick="setThemeMode('dark')">Dark</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">App Zoom</span>
+              <span class="settings-row-hint">Full interface (100%–150%)</span>
+            </div>
+            <div class="zoom-stepper">
+              <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
+              <span class="zoom-readout" id="zoom-readout">100%</span>
+              <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Text Size</span>
+              <span class="settings-row-hint">Card &amp; table text</span>
+            </div>
+            <div class="text-scale-seg" role="group" aria-label="Text size">
+              <button type="button" id="text-scale-default" aria-pressed="true" onclick="setTextScale('default')">Default</button>
+              <button type="button" id="text-scale-large" aria-pressed="false" onclick="setTextScale('large')">Large</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settings-sec-preferences">
+        <div class="settings-section-header">
+          <h3 class="settings-section-title">Preferences</h3>
+          <p class="settings-section-subtitle">Choose which view opens when you launch the app</p>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row settings-row-stack">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Default Start Tab</span>
+              <span class="settings-row-hint">Opens on this tab when visiting</span>
+            </div>
+            <div class="text-scale-seg seg-full" role="group" aria-label="Default start tab">
+              <button type="button" id="start-tab-today" aria-pressed="true" onclick="setDefaultStartTab('today')">Today</button>
+              <button type="button" id="start-tab-upcoming" aria-pressed="false" onclick="setDefaultStartTab('upcoming')">Upcoming</button>
+              <button type="button" id="start-tab-scores" aria-pressed="false" onclick="setDefaultStartTab('scores')">Scores</button>
+              <button type="button" id="start-tab-standings" aria-pressed="false" onclick="setDefaultStartTab('standings')">Standings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settings-sec-teams">
+        <div class="settings-section-header">
+          <h3 class="settings-section-title">My Teams</h3>
+          <p class="settings-section-subtitle">Opens directly to 1 favorite, or pins multiple first</p>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row settings-row-stack">
+            <div class="fav-sports-grid" id="fav-sports-grid" role="group" aria-label="Favorite sports"></div>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settings-sec-alerts">
+        <div class="settings-section-header">
+          <h3 class="settings-section-title">Alerts</h3>
+          <p class="settings-section-subtitle">Game-day reminders and final score notifications</p>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Game-Day Notifications</span>
+              <span class="settings-row-hint" id="push-status-hint">Requires push backend configuration</span>
+            </div>
+            <button type="button" class="settings-pill-btn" id="push-toggle-btn" onclick="togglePushNotifications()" disabled>Off</button>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settings-sec-about">
+        <div class="settings-section-header">
+          <h3 class="settings-section-title">Data &amp; Offline</h3>
+          <p class="settings-section-subtitle">Season archive storage and offline availability</p>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Active Season</span>
+              <span class="settings-row-hint">Embedded for instant load; past seasons lazy-load on demand</span>
+            </div>
+            <span class="settings-row-hint" id="settings-active-season" style="font-weight:600;color:var(--text-primary);white-space:nowrap;">Fall 2026</span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">Offline Cache</span>
+              <span class="settings-row-hint">Service worker caches shell &amp; recent feeds</span>
+            </div>
+            <span class="settings-row-hint" id="settings-sw-status" style="font-weight:600;color:var(--text-primary);white-space:nowrap;">Standard</span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-label">User Guide</span>
+              <span class="settings-row-hint">Tips for installing on iOS &amp; syncing calendars</span>
+            </div>
+            <a href="guide.html" class="settings-about-link">Open Guide ›</a>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </dialog>
