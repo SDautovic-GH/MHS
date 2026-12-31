@@ -96,8 +96,8 @@
 
       /* Dark Theme (Default - Pure Neutral Canvas with MHS Sport Accents) */
       --bg-canvas: #0a0a0a;
-      --bg-surface: #111111;
-      --bg-surface-elevated: #181818;
+      --bg-surface: #0d0d0d;
+      --bg-surface-elevated: #131313;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
       --hairline-header: #191919;
@@ -240,8 +240,8 @@
     :root[data-theme="dark"] {
       color-scheme: dark;
       --bg-canvas: #0a0a0a;
-      --bg-surface: #111111;
-      --bg-surface-elevated: #181818;
+      --bg-surface: #0d0d0d;
+      --bg-surface-elevated: #131313;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
       --hairline-header: #191919;
@@ -345,9 +345,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-optical-sizing: auto;
       background-color: var(--bg-canvas);
-      background-image: radial-gradient(circle at 50% -5%, rgba(255, 255, 255, 0.04) 0%, transparent 52%);
-      background-attachment: fixed;
-      background-repeat: no-repeat;
       color: var(--text-primary);
       line-height: 1.5;
       min-height: 100vh;
@@ -2235,7 +2232,7 @@
       background: var(--bg-surface);
     }
     .card:hover {
-      background-color: #161616;
+      background-color: #131313;
     }
     :root[data-theme="light"] .card:hover {
       background-color: #f8f8fa;
@@ -3452,7 +3449,7 @@
       overflow: hidden;
     }
     .score-card:hover {
-      background-color: #161616;
+      background-color: #131313;
     }
     :root[data-theme="light"] .score-card:hover {
       background-color: #f8f8fa;
@@ -3948,14 +3945,15 @@
       padding: 0.68rem 0.95rem;
       margin: 0 0 0.85rem;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(153, 27, 27, 0.16), rgba(56, 189, 248, 0.08));
-      border: 1px solid var(--border-highlight);
+      background: var(--bg-surface-elevated);
+      border: none;
+      border-left: 3px solid #dc2626;
       color: var(--text-primary);
       text-decoration: none;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      transition: background-color 0.15s ease;
     }
     .vb-perf-link-card:hover {
-      border-color: rgba(56, 189, 248, 0.45);
+      background: #1a1a1a;
     }
     .vb-perf-link-left {
       display: flex;
