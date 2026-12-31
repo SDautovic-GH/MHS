@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhs-sports-v1';
+const CACHE_NAME = 'mhs-sports-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for live schedule/score/stats JSON so data stays fresh offline and online.
+  // Network-first for live schedule/score/stats/archive JSON so data stays fresh online and works offline.
   if (url.pathname.endsWith('.json')) {
     event.respondWith(
       fetch(req)
@@ -63,6 +63,54 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'MHS Sports',
+    body: 'Schedule or score update available.',
+    url: './',
+    tag: 'mhs-sports-update',
+    icon: './icon-192.png'
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch (e) {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+      badge: './icon-192.png',
+      tag: payload.tag,
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if ('focus' in client) {
+          client.navigate(targetUrl).catch(() => {});
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
     })
   );
 });

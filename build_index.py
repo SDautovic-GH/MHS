@@ -70,24 +70,53 @@ def main():
 
     print(f"[*] Loaded {len(seasons_data)} season(s): {', '.join(seasons_data.keys())}")
 
-    # 3. Read index.html
+    # 3. Read index.html and embed only the active/latest season for fast initial load.
+    # Historical archives stay in seasons/<YEAR>.json and lazy-load on demand (cached by sw.js).
     with open("index.html", "r", encoding="utf-8") as f:
         html = f.read()
 
-    seasons_json_str = json.dumps(seasons_data)
+    sorted_keys = sorted(seasons_data.keys())
+    active_key = sorted_keys[-1] if sorted_keys else "2026"
+    embedded_seasons = {active_key: seasons_data[active_key]} if active_key in seasons_data else {}
+    season_manifest = {
+        k: {
+            "label": v.get("label") or f"Fall {k}",
+            "eventCount": len(v.get("events", [])),
+            "scoreCount": len(v.get("scores", {})),
+            "embedded": (k == active_key),
+        }
+        for k, v in sorted(seasons_data.items())
+    }
 
-    # Check if const SEASONS_DATA already exists
+    seasons_json_str = json.dumps(embedded_seasons)
+    manifest_json_str = json.dumps(season_manifest)
+
+    count = 0
     if "const SEASONS_DATA =" in html:
         updated_html, count = re.subn(
             r"const SEASONS_DATA = \{.*?\};\n",
             lambda m: f"const SEASONS_DATA = {seasons_json_str};\n",
             html
         )
+        if "const SEASON_MANIFEST =" in updated_html:
+            updated_html, m_count = re.subn(
+                r"const SEASON_MANIFEST = \{.*?\};\n",
+                lambda m: f"const SEASON_MANIFEST = {manifest_json_str};\n",
+                updated_html
+            )
+        else:
+            updated_html, m_count = re.subn(
+                r"(const SEASONS_DATA = \{.*?\};\n)",
+                lambda m: m.group(1) + f"const SEASON_MANIFEST = {manifest_json_str};\n",
+                updated_html
+            )
+        if m_count > 0:
+            print(f"[✓] Synchronized SEASON_MANIFEST ({len(season_manifest)} season(s), active embedded: {active_key})")
     else:
-        # First time migration from flat variables to SEASONS_DATA
         target_pattern = r"const events = \[[\s\S]*?let currentPlayersData = INITIAL_PLAYERS;\n"
         replacement = (
-            f"const SEASONS_DATA = {seasons_json_str};\n\n"
+            f"const SEASONS_DATA = {seasons_json_str};\n"
+            f"const SEASON_MANIFEST = {manifest_json_str};\n\n"
             "const SafeStorage = {\n"
             "  getItem: function(key) {\n"
             "    try { return localStorage.getItem(key); } catch (e) { return null; }\n"
@@ -116,7 +145,7 @@ def main():
     if count > 0:
         with open("index.html", "w", encoding="utf-8") as f:
             f.write(updated_html)
-        print(f"[✓] Successfully synchronized SEASONS_DATA in index.html ({count} replacement)")
+        print(f"[✓] Successfully synchronized SEASONS_DATA in index.html ({count} replacement, embedded: {active_key})")
     else:
         print("[-] Warning: Could not match SEASONS_DATA or flat variables in index.html")
 
