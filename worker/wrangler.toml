@@ -1,0 +1,12 @@
+name = "mhs-sports-push"
+main = "push-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://mhs.dautovic.com"
+
+# Create a KV namespace and replace the placeholder ID below:
+#   npx wrangler kv namespace create SUBSCRIPTIONS
+[[kv_namespaces]]
+binding = "SUBSCRIPTIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
