@@ -878,8 +878,7 @@
     }
     .apple-icon-circle-btn:hover,
     .apple-icon-circle-btn.active {
-      background: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.16);
     }
     :root[data-theme="light"] .apple-icon-circle-btn:hover,
     :root[data-theme="light"] .apple-icon-circle-btn.active {
@@ -1564,7 +1563,6 @@
     }
 
     .floating-jump-btn:hover {
-      transform: translateY(-2px);
       background: var(--btn-primary-hover);
     }
 
@@ -1608,8 +1606,7 @@
       transition: all 0.18s cubic-bezier(0.32, 0.72, 0, 1);
     }
     .next-game-ticker:hover {
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-      transform: translateY(-1px);
+      background-color: var(--bg-surface-elevated);
     }
     .next-game-ticker:active {
       transform: scale(0.99);
@@ -1620,7 +1617,7 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
     }
     :root[data-theme="light"] .next-game-ticker:hover {
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      background-color: #f8f8fa;
     }
     .next-game-ticker::before {
       content: '';
@@ -1799,7 +1796,6 @@
 
     .venue-action-link:hover .venue-arrow {
       opacity: 1;
-      transform: translate(1px, -1px);
       color: var(--accent-blue);
     }
 
@@ -1829,9 +1825,8 @@
     }
 
     .card-mini-btn:hover {
-      background-color: var(--bg-surface);
+      background-color: var(--btn-secondary-hover);
       color: var(--text-primary);
-      transform: translateY(-1px);
     }
 
     .card-mini-btn:active {
@@ -2245,13 +2240,10 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
     }
     .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      border-color: rgba(255, 255, 255, 0.18);
+      background-color: #161616;
     }
     :root[data-theme="light"] .card:hover {
-      border-color: #cbd5e1;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+      background-color: #f8f8fa;
     }
     .card:active {
       transform: scale(0.985);
@@ -3469,9 +3461,10 @@
       overflow: hidden;
     }
     .score-card:hover {
-      border-color: var(--border-highlight);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      background-color: #161616;
+    }
+    :root[data-theme="light"] .score-card:hover {
+      background-color: #f8f8fa;
     }
     .score-card-win, .score-card-loss {
       border-color: var(--border-subtle);
@@ -3964,7 +3957,6 @@
     }
     .vb-perf-link-card:hover {
       border-color: rgba(56, 189, 248, 0.45);
-      transform: translateY(-1px);
     }
     .vb-perf-link-left {
       display: flex;

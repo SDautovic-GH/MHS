@@ -789,8 +789,7 @@
       transition: background 0.15s ease, transform 0.15s ease;
     }
     .career-mode-btn:hover {
-      background: color-mix(in srgb, var(--btn-primary-bg) 26%, var(--bg-surface));
-      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--btn-primary-bg) 24%, var(--bg-surface));
     }
     .career-mode-btn.active {
       background: var(--btn-primary-bg);
@@ -1149,7 +1148,7 @@
       gap: 0.55rem;
       transition: transform 0.14s ease, border-color 0.15s ease;
     }
-    .podium-card:hover { transform: translateY(-2px); }
+    .podium-card:hover { filter: brightness(1.06); }
     .podium-1 { background: var(--gold-bg); border: 1px solid var(--gold-border); }
     .podium-2 { background: var(--silver-bg); border: 1px solid var(--silver-border); }
     .podium-3 { background: var(--bronze-bg); border: 1px solid var(--bronze-border); }
@@ -1213,8 +1212,7 @@
       transition: border-color 0.15s, transform 0.12s;
     }
     .spotlight-row:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
+      background: var(--bg-pill);
     }
     .spotlight-row:active, .player-card:active {
       transform: scale(0.99);
@@ -1230,7 +1228,6 @@
     .spotlight-row:hover .row-chevron,
     .player-card:hover .pc-chevron {
       color: var(--accent-blue);
-      transform: translate(1.5px, -1.5px);
     }
 
     .rank-num {
@@ -1399,7 +1396,7 @@
       gap: 0.75rem;
       transition: border-color 0.15s, transform 0.12s;
     }
-    .player-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .player-card:hover { background: var(--bg-surface-2); }
 
     .pc-head {
       display: flex;
