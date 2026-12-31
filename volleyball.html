@@ -750,25 +750,26 @@
     .archive-select {
       appearance: none;
       -webkit-appearance: none;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      padding: 0.44rem 1.8rem 0.44rem 0.85rem;
-      border-radius: 999px;
+      border: none;
+      background-color: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
+      min-height: 34px;
+      padding: 0.52rem 1.9rem 0.52rem 1rem;
+      border-radius: 9999px;
       font-size: 0.83rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
       background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
       background-size: 5px 5px, 5px 5px;
       background-repeat: no-repeat;
-      transition: all 0.15s;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .archive-select:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .archive-select:hover { background-color: var(--btn-secondary-hover); color: var(--text-primary); }
     .archive-select.active {
       background-color: var(--crimson);
-      border-color: var(--crimson);
       color: #fff;
+      font-weight: 600;
     }
 
     .career-mode-btn {
@@ -1058,8 +1059,13 @@
     }
     .pill-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
     .pill-btn.active {
-      background: var(--text-primary);
-      color: var(--bg-canvas);
+      background: var(--btn-primary-bg);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .pill-btn.active:hover {
+      background: var(--btn-primary-hover);
+      color: #ffffff;
     }
 
     /* Leaderboard Window Controls */
@@ -1199,7 +1205,7 @@
 
     .spotlight-row {
       width: 100%;
-      border: 1px solid var(--border-hairline);
+      border: none;
       background: var(--bg-surface-2);
       border-radius: var(--radius-tile);
       padding: 0.68rem 0.85rem;
@@ -1347,16 +1353,17 @@
       padding: 0.42rem 0.85rem;
       font-size: 16px;
       color: var(--text-primary);
-      min-width: 185px;
+      min-width: 210px;
       outline: none;
     }
     .search-input:focus { border-color: var(--accent-blue); }
 
     .view-switch {
       display: inline-flex;
-      padding: 2px;
+      padding: 3px;
+      gap: 2px;
       border-radius: 9999px;
-      background: var(--bg-surface-2);
+      background: var(--bg-pill);
       border: none;
     }
 
@@ -1365,15 +1372,20 @@
       background: transparent;
       color: var(--text-secondary);
       min-height: 30px;
-      padding: 0.4rem 0.85rem;
+      padding: 0.4rem 0.88rem;
       border-radius: 9999px;
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .view-btn:hover {
+      color: var(--text-primary);
     }
     .view-btn.active {
-      background: var(--bg-surface);
+      background: var(--btn-secondary-bg);
       color: var(--text-primary);
+      font-weight: 600;
     }
 
     /* Apple-Style Player Cards Grid */
@@ -1385,7 +1397,7 @@
 
     .player-card {
       width: 100%;
-      border: 1px solid var(--border-hairline);
+      border: none;
       background: var(--bg-surface-2);
       border-radius: 16px;
       padding: 0.9rem 1rem;
@@ -1851,7 +1863,7 @@
         <div class="roster-toolbar">
           <div class="pill-group" id="roster-filters" role="group" aria-label="Filter roster"></div>
           <div class="toolbar-right">
-            <input type="search" class="search-input" id="roster-search" placeholder="Search player or position..." aria-label="Search roster">
+            <input type="search" class="search-input" id="roster-search" placeholder="Search roster…" aria-label="Search roster">
             <div class="view-switch" role="group" aria-label="Display layout">
               <button type="button" class="view-btn active" id="view-cards">Cards</button>
               <button type="button" class="view-btn" id="view-table">Table</button>
