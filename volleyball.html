@@ -53,6 +53,12 @@
       --bg-glass: rgba(10, 10, 10, 0.80);
       --bg-pill: rgba(255, 255, 255, 0.065);
       --bg-pill-hover: rgba(255, 255, 255, 0.11);
+      --btn-primary-bg: #2f71e3;
+      --btn-primary-hover: #3b7ef0;
+      --btn-secondary-bg: #252528;
+      --btn-secondary-fg: #bcbdc6;
+      --btn-secondary-hover: #2f2f34;
+      --ghost-bg: rgba(255, 255, 255, 0.08);
       --border-hairline: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --hairline-header: #191919;
@@ -94,6 +100,12 @@
       --bg-glass: rgba(245, 245, 247, 0.84);
       --bg-pill: rgba(0, 0, 0, 0.045);
       --bg-pill-hover: rgba(0, 0, 0, 0.08);
+      --btn-primary-bg: #2f71e3;
+      --btn-primary-hover: #2563d1;
+      --btn-secondary-bg: #eceef2;
+      --btn-secondary-fg: #374151;
+      --btn-secondary-hover: #e2e5eb;
+      --ghost-bg: rgba(0, 0, 0, 0.05);
       --border-hairline: rgba(0, 0, 0, 0.08);
       --border-strong: rgba(0, 0, 0, 0.16);
       --hairline-header: rgba(0, 0, 0, 0.08);
@@ -294,18 +306,20 @@
     .settings-pill-btn {
       border-radius: 9999px;
       border: none;
-      background: var(--bg-pill);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.88rem;
-      font-weight: 650;
+      font-weight: 500;
+      min-height: 34px;
       padding: 6px 12px;
       min-width: 34px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
     }
     .settings-pill-btn:hover:not(:disabled) {
-      background: var(--bg-pill-hover);
+      background: var(--btn-secondary-hover);
+      color: var(--text-primary);
     }
     .settings-pill-btn:disabled {
       opacity: 0.4;
@@ -342,7 +356,6 @@
     .text-scale-seg button[aria-pressed="true"] {
       background: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
     @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
       dialog.display-dialog {
@@ -753,27 +766,30 @@
     .career-mode-btn {
       margin-left: auto;
       border: none;
-      background: color-mix(in srgb, var(--accent-blue) 16%, var(--bg-surface));
+      background: color-mix(in srgb, var(--btn-primary-bg) 16%, var(--bg-surface));
       color: var(--text-primary);
+      min-height: 34px;
       padding: 0.46rem 1.05rem;
-      border-radius: 999px;
+      border-radius: 9999px;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 0.42rem;
-      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent-blue) 18%, transparent);
-      transition: all 0.15s;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
     .career-mode-btn:hover {
-      background: color-mix(in srgb, var(--accent-blue) 26%, var(--bg-surface));
+      background: color-mix(in srgb, var(--btn-primary-bg) 26%, var(--bg-surface));
       transform: translateY(-1px);
     }
     .career-mode-btn.active {
-      background: var(--accent-blue);
+      background: var(--btn-primary-bg);
       color: #ffffff;
+    }
+    .career-mode-btn.active:hover {
+      background: var(--btn-primary-hover);
     }
 
     /* Hero Season Card */
@@ -1288,17 +1304,18 @@
     .expand-btn {
       margin-top: 0.8rem;
       width: 100%;
+      min-height: 34px;
       padding: 0.65rem 1rem;
       border-radius: 9999px;
       border: none;
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.82rem;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: color 0.15s ease, background 0.15s ease;
     }
-    .expand-btn:hover { background: var(--bg-pill-hover); }
+    .expand-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
 
     /* Roster Toolbar */
     .roster-toolbar {
@@ -1332,9 +1349,9 @@
     .view-switch {
       display: inline-flex;
       padding: 2px;
-      border-radius: 999px;
+      border-radius: 9999px;
       background: var(--bg-surface-2);
-      border: 1px solid var(--border-hairline);
+      border: none;
     }
 
     .view-btn {
@@ -1342,7 +1359,7 @@
       background: transparent;
       color: var(--text-secondary);
       padding: 0.3rem 0.7rem;
-      border-radius: 999px;
+      border-radius: 9999px;
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
@@ -1350,7 +1367,6 @@
     .view-btn.active {
       background: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
     }
 
     /* Apple-Style Player Cards Grid */
@@ -1640,12 +1656,12 @@
     }
 
     .sheet-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
       border: 0;
-      background: var(--bg-pill);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.92rem;
       cursor: pointer;
       display: inline-flex;

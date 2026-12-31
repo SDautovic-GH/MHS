@@ -158,6 +158,12 @@
       --search-focus: #0071e3;
       --pill-inactive-bg: #1a1a1a;
       --pill-inactive-text: #a1a1a6;
+      --btn-primary-bg: #2f71e3;
+      --btn-primary-hover: #3b7ef0;
+      --btn-secondary-bg: #252528;
+      --btn-secondary-fg: #bcbdc6;
+      --btn-secondary-hover: #2f2f34;
+      --ghost-bg: rgba(255, 255, 255, 0.08);
     }
 
     /* Light Theme (Applied strictly when data-theme is 'light') */
@@ -222,6 +228,12 @@
       --search-focus: #0071e3;
       --pill-inactive-bg: #efeff4;
       --pill-inactive-text: #636366;
+      --btn-primary-bg: #2f71e3;
+      --btn-primary-hover: #2563d1;
+      --btn-secondary-bg: #eceef2;
+      --btn-secondary-fg: #374151;
+      --btn-secondary-hover: #e2e5eb;
+      --ghost-bg: rgba(0, 0, 0, 0.05);
     }
 
     /* Explicit User Override: Dark */
@@ -286,6 +298,12 @@
       --search-focus: #0071e3;
       --pill-inactive-bg: #1a1a1a;
       --pill-inactive-text: #a1a1a6;
+      --btn-primary-bg: #2f71e3;
+      --btn-primary-hover: #3b7ef0;
+      --btn-secondary-bg: #252528;
+      --btn-secondary-fg: #bcbdc6;
+      --btn-secondary-hover: #2f2f34;
+      --ghost-bg: rgba(255, 255, 255, 0.08);
     }
 
     @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
@@ -497,10 +515,11 @@
     .settings-pill-btn {
       border-radius: 9999px;
       border: none;
-      background: var(--pill-inactive-bg);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.88rem;
-      font-weight: 650;
+      font-weight: 500;
+      min-height: 34px;
       padding: 6px 12px;
       min-width: 34px;
       cursor: pointer;
@@ -508,7 +527,8 @@
       transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
     }
     .settings-pill-btn:hover:not(:disabled) {
-      background: var(--border-highlight);
+      background: var(--btn-secondary-hover);
+      color: var(--text-primary);
     }
     .settings-pill-btn:disabled {
       opacity: 0.4;
@@ -561,7 +581,6 @@
     .text-scale-seg button[aria-pressed="true"] {
       background: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
     .fav-sports-grid {
       display: flex;
@@ -767,7 +786,6 @@
       cursor: pointer;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
       transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
       user-select: none;
       -webkit-user-select: none;
@@ -797,7 +815,6 @@
       background: rgba(0, 0, 0, 0.06);
       border: none;
       color: #0f172a;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
     }
     .apple-sports-pill-btn:hover {
       background: rgba(255, 255, 255, 0.18);
@@ -852,12 +869,10 @@
       transition: all 0.15s ease;
       flex-shrink: 0;
       padding: 0;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
       text-decoration: none;
     }
     :root[data-theme="light"] .apple-icon-circle-btn {
       background: rgba(0, 0, 0, 0.05);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .apple-icon-circle-btn:hover,
     .apple-icon-circle-btn.active {
@@ -1378,23 +1393,23 @@
     }
 
     .apple-sheet-close {
-      background: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      width: 30px;
-      height: 30px;
+      background: var(--btn-secondary-bg);
+      border: none;
+      color: var(--btn-secondary-fg);
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       cursor: pointer;
-      font-weight: bold;
+      font-weight: 600;
     }
 
     .apple-sheet-close:hover {
+      background: var(--btn-secondary-hover);
       color: var(--text-primary);
-      border-color: var(--border-highlight);
     }
 
     .apple-sheet-body {
@@ -1504,18 +1519,23 @@
 
     .sheet-sync-btn {
       width: 100%;
-      background-color: var(--accent-blue);
+      min-height: 34px;
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
       border: none;
       border-radius: 9999px;
       padding: 0.65rem 1.25rem;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
+      transition: background-color 0.15s ease;
+    }
+    .sheet-sync-btn:hover {
+      background-color: var(--btn-primary-hover);
     }
 
     /* Floating Quick-Action Button ("📍 Next Game") - permanently hidden per Apple Sports clean design */
@@ -1527,14 +1547,13 @@
       z-index: 999;
       align-items: center;
       gap: 0.45rem;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      background: var(--btn-primary-bg);
       color: #ffffff;
       border: none;
       padding: 0.55rem 1rem;
       border-radius: 9999px;
       font-size: 0.825rem;
-      font-weight: 700;
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       user-select: none;
@@ -1543,8 +1562,7 @@
 
     .floating-jump-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.55), 0 3px 6px rgba(0, 0, 0, 0.25);
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      background: var(--btn-primary-hover);
     }
 
     .floating-jump-btn:active {
@@ -1552,13 +1570,11 @@
     }
 
     .floating-jump-btn.is-top-btn {
-      background: linear-gradient(135deg, #b91c1c, #dc2626);
-      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.45), 0 2px 4px rgba(0, 0, 0, 0.2);
+      background: #dc2626;
     }
 
     .floating-jump-btn.is-top-btn:hover {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6), 0 3px 6px rgba(0, 0, 0, 0.25);
+      background: #ef4444;
     }
 
     .fab-icon {
@@ -1710,23 +1726,23 @@
       margin-bottom: 0.2rem;
     }
     .ticker-jump-btn {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
       border: none;
+      min-height: 34px;
       padding: 0.42rem 0.95rem;
       font-size: 0.825rem;
-      font-weight: 700;
+      font-weight: 600;
       border-radius: 9999px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
     }
     .ticker-jump-btn:hover {
-      background-color: #2563eb;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      background-color: var(--btn-primary-hover);
     }
     .jump-btn-icon {
       display: none;
@@ -2039,18 +2055,21 @@
       line-height: 1.4;
     }
     .venue-maps-btn {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
       font-size: 0.775rem;
-      font-weight: 700;
+      font-weight: 600;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
       padding: 0.45rem 1rem;
       border-radius: 9999px;
       text-decoration: none;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease;
     }
     .venue-maps-btn:hover {
-      background-color: #2563eb;
+      background-color: var(--btn-primary-hover);
     }
 
     /* Toast Notification */
@@ -2414,7 +2433,7 @@
         min-width: 0;
         height: 100%;
         border-radius: 9999px;
-        border: 0.5px solid transparent;
+        border: none;
         background: transparent;
         display: flex;
         align-items: center;
@@ -2432,7 +2451,6 @@
       }
       .mobile-bottom-btn.active {
         background: rgba(59, 130, 246, 0.20);
-        box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
         color: #60a5fa;
       }
       :root[data-theme="light"] .mobile-bottom-btn {
@@ -3202,9 +3220,8 @@
       -webkit-user-select: none;
     }
     .jump-today-btn:hover {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
     }
     .jump-today-btn:active {
       transform: scale(0.96);
@@ -3700,9 +3717,8 @@
       transform: scale(0.95);
     }
     .sport-ribbon-pill.active {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(0, 113, 227, 0.4);
     }
     .sport-ribbon-pill .pill-icon {
       font-size: 0.95rem;
@@ -3748,7 +3764,7 @@
       display: flex;
       align-items: center;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: none;
       border-radius: 9999px;
       padding: 3px;
       margin: 0.5rem auto 1.15rem;
@@ -3793,12 +3809,10 @@
     .schedule-scope-btn.active {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
     :root[data-theme="light"] .schedule-scope-btn.active {
       background: #ffffff;
       color: #0f172a;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
     .scope-count-badge {
       font-size: 0.72rem;
@@ -3881,7 +3895,7 @@
       display: flex;
       align-items: center;
       background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 9999px;
       padding: 4px;
       margin: 0.35rem 0 0.85rem;
@@ -3914,7 +3928,6 @@
     .standings-scope-btn.active {
       background-color: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       border: none;
     }
 
@@ -3997,9 +4010,8 @@
       color: var(--text-primary);
     }
     .player-stat-pill.active {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
     }
 
     /* Jersey Number Badge */
@@ -4056,7 +4068,7 @@
       display: flex;
       align-items: center;
       background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 9999px;
       padding: 3px;
       gap: 3px;
@@ -4086,7 +4098,6 @@
     .modal-tab-btn.active {
       background-color: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       border: none;
     }
 
@@ -4244,24 +4255,25 @@
     .detail-actions-row {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .detail-action-btn {
       flex: 1;
       min-width: 140px;
+      min-height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.75rem 1.25rem;
+      padding: 0.65rem 1.25rem;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       border-radius: 9999px;
       text-decoration: none;
       cursor: pointer;
       border: none;
-      transition: all 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+      transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
       user-select: none;
       -webkit-user-select: none;
     }
@@ -4269,16 +4281,21 @@
       transform: scale(0.97);
     }
     .detail-action-btn.primary {
-      background-color: var(--accent-blue);
+      background-color: var(--btn-primary-bg);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 113, 227, 0.35);
+    }
+    .detail-action-btn.primary:hover {
+      background-color: var(--btn-primary-hover);
     }
     .detail-action-btn.secondary {
-      background-color: var(--bg-surface-elevated);
-      color: var(--text-primary);
+      background-color: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
+      font-weight: 500;
       border: none;
     }
     .detail-action-btn.secondary:hover {
+      background-color: var(--btn-secondary-hover);
+      color: var(--text-primary);
     }
   </style>
 </head>
