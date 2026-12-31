@@ -224,12 +224,12 @@
       margin: 0;
     }
     .display-dialog-close {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       border: none;
-      background: var(--bg-pill);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 1.1rem;
       line-height: 1;
       display: inline-flex;
@@ -348,8 +348,9 @@
       background: transparent;
       color: var(--text-secondary);
       font-size: 0.85rem;
-      font-weight: 650;
-      padding: 5px 12px;
+      font-weight: 500;
+      min-height: 32px;
+      padding: 6px 14px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -429,15 +430,17 @@
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      padding: 0.38rem 0.72rem;
-      border-radius: 999px;
-      background: var(--bg-pill);
+      min-height: 34px;
+      padding: 0.48rem 0.9rem;
+      border-radius: 9999px;
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 500;
       white-space: nowrap;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
-    .back-pill:hover { background: var(--bg-pill-hover); }
+    .back-pill:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
 
     .brand-mark {
       display: inline-flex;
@@ -474,17 +477,19 @@
       display: inline-flex;
       align-items: center;
       gap: 0.32rem;
-      padding: 0.38rem 0.72rem;
-      border-radius: 999px;
+      min-height: 34px;
+      padding: 0.48rem 0.9rem;
+      border-radius: 9999px;
       border: 0;
-      background: var(--bg-pill);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
-    .theme-btn:hover { background: var(--bg-pill-hover); }
+    .theme-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
 
     .topbar-actions {
       display: flex;
@@ -497,17 +502,19 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.38rem 0.72rem;
-      border-radius: 999px;
+      min-height: 34px;
+      padding: 0.48rem 0.9rem;
+      border-radius: 9999px;
       border: 0;
-      background: var(--bg-pill);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s;
     }
-    .icon-pill-btn:hover { background: var(--bg-pill-hover); }
+    .icon-pill-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
 
     /* In-App Season Archive Picker (<dialog>) */
     dialog#archive-dialog {
@@ -723,12 +730,13 @@
 
     .nav-pill {
       border: none;
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      padding: 0.44rem 0.88rem;
-      border-radius: 999px;
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
+      min-height: 34px;
+      padding: 0.52rem 1rem;
+      border-radius: 9999px;
       font-size: 0.83rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s;
@@ -1038,17 +1046,18 @@
 
     .pill-btn {
       border: 0;
-      background: var(--bg-pill);
-      color: var(--text-secondary);
-      padding: 0.38rem 0.78rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
+      min-height: 34px;
+      padding: 0.48rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
-    .pill-btn:hover { background: var(--bg-pill-hover); color: var(--text-primary); }
+    .pill-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
     .pill-btn.active {
       background: var(--text-primary);
       color: var(--bg-canvas);
@@ -1358,10 +1367,11 @@
       border: 0;
       background: transparent;
       color: var(--text-secondary);
-      padding: 0.3rem 0.7rem;
+      min-height: 30px;
+      padding: 0.4rem 0.85rem;
       border-radius: 9999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
     }
     .view-btn.active {

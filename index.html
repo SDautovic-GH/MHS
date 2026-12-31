@@ -425,12 +425,12 @@
       margin: 0;
     }
     .display-dialog-close {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       border: none;
-      background: var(--pill-inactive-bg);
-      color: var(--text-primary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 1.1rem;
       line-height: 1;
       display: inline-flex;
@@ -563,7 +563,7 @@
     .text-scale-seg.seg-full button {
       width: 100%;
       min-width: 0;
-      padding: 7px 10px;
+      padding: 8px 12px;
       font-size: 0.85rem;
     }
     .text-scale-seg button {
@@ -572,8 +572,9 @@
       background: transparent;
       color: var(--text-secondary);
       font-size: 0.85rem;
-      font-weight: 650;
-      padding: 5px 12px;
+      font-weight: 500;
+      min-height: 32px;
+      padding: 6px 14px;
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
@@ -593,11 +594,12 @@
       gap: 5px;
       border-radius: 9999px;
       border: none;
-      background: var(--pill-inactive-bg);
-      color: var(--text-secondary);
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 11px;
+      font-weight: 500;
+      min-height: 34px;
+      padding: 7px 14px;
       cursor: pointer;
       white-space: nowrap;
       touch-action: manipulation;
@@ -1102,12 +1104,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.4rem;
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--text-primary);
+      color: var(--btn-secondary-fg);
       font-size: 0.85rem;
-      font-weight: 700;
-      padding: 0.45rem 1rem;
+      font-weight: 600;
+      min-height: 34px;
+      padding: 0.5rem 1.05rem;
       border-radius: 9999px;
       cursor: pointer;
       transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1258,12 +1261,13 @@
     }
 
     .sync-sport-ics-inline {
-      background-color: var(--bg-surface-elevated);
-      border: 1px solid var(--border-highlight);
-      color: var(--accent-blue);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.3rem 0.85rem;
+      background-color: var(--btn-secondary-bg);
+      border: none;
+      color: var(--btn-secondary-fg);
+      font-size: 0.78rem;
+      font-weight: 500;
+      min-height: 34px;
+      padding: 0.48rem 1rem;
       border-radius: 9999px;
       cursor: pointer;
       display: inline-flex;
@@ -1276,7 +1280,6 @@
     .sync-sport-ics-inline:hover {
       background-color: var(--btn-primary-bg);
       color: #ffffff;
-      border-color: var(--btn-primary-bg);
     }
     .sync-sport-text-full {
       display: inline;
@@ -1808,11 +1811,11 @@
     }
 
     .card-mini-btn {
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--text-secondary);
-      width: 28px;
-      height: 28px;
+      color: var(--btn-secondary-fg);
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -1862,13 +1865,14 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      background-color: var(--bg-surface);
+      background-color: var(--btn-secondary-bg);
       border: none;
       border-radius: 9999px;
-      padding: 0.42rem 0.85rem;
-      font-size: 0.775rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+      min-height: 34px;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--btn-secondary-fg);
       text-decoration: none;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -2102,12 +2106,13 @@
 
     /* Sync Sport ICS Button */
     .sync-sport-ics-btn {
-      background-color: var(--bg-surface);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--accent-cyan);
-      font-size: 0.775rem;
-      font-weight: 700;
-      padding: 0.4rem 0.95rem;
+      color: var(--btn-secondary-fg);
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 34px;
+      padding: 0.5rem 1.05rem;
       border-radius: 9999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -2182,12 +2187,13 @@
     }
 
     .filter-pill {
-      background-color: var(--pill-inactive-bg);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--pill-inactive-text);
-      font-size: 0.775rem;
-      font-weight: 600;
-      padding: 0.4rem 0.85rem;
+      color: var(--btn-secondary-fg);
+      font-size: 0.8rem;
+      font-weight: 500;
+      min-height: 34px;
+      padding: 0.48rem 1rem;
       border-radius: 9999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -3092,11 +3098,14 @@
       gap: 0.35rem;
       font-size: 0.775rem;
       font-weight: 600;
-      color: var(--accent-cyan);
+      color: var(--btn-secondary-fg);
       text-decoration: none;
-      padding: 0.35rem 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0.48rem 1rem;
       border-radius: 9999px;
-      background-color: var(--bg-surface);
+      background-color: var(--btn-secondary-bg);
       border: none;
       transition: all 0.15s ease;
     }
@@ -3206,12 +3215,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--accent-cyan);
-      font-size: 0.775rem;
-      font-weight: 700;
-      padding: 0.42rem 1rem;
+      color: var(--btn-secondary-fg);
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 34px;
+      padding: 0.5rem 1.05rem;
       border-radius: 9999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -3652,11 +3662,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      padding: 0.2rem 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0.35rem 0.78rem;
       border-radius: 9999px;
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
       border: none;
-      font-weight: 600;
+      font-weight: 500;
       transition: all 0.15s ease;
     }
     .score-footer-venue a:hover {
@@ -3695,9 +3709,10 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.38rem 0.85rem;
+      min-height: 34px;
+      padding: 0.48rem 1rem;
       font-size: 0.825rem;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
       border-radius: 9999px;
       border: none;
@@ -3783,9 +3798,10 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      padding: 0.45rem 0.65rem;
+      min-height: 34px;
+      padding: 0.5rem 0.8rem;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
       background: transparent;
       border: none;
@@ -3992,12 +4008,13 @@
       display: none;
     }
     .player-stat-pill {
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--btn-secondary-bg);
       border: none;
-      color: var(--text-secondary);
+      color: var(--btn-secondary-fg);
       font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.35rem 0.85rem;
+      font-weight: 500;
+      min-height: 34px;
+      padding: 0.48rem 1rem;
       border-radius: 9999px;
       cursor: pointer;
       white-space: nowrap;
@@ -4080,9 +4097,10 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      padding: 0.45rem 0.65rem;
+      min-height: 34px;
+      padding: 0.52rem 0.8rem;
       font-size: 0.825rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
       background: transparent;
       border: none;
