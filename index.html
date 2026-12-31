@@ -108,7 +108,7 @@
       --text-secondary: #a1a1a6;
       --text-muted: #71717a;
       
-      --accent-blue: #0071e3;
+      --accent-blue: #4d7cc7;
       --accent-cyan: #2997ff;
       accent-color: var(--accent-blue);
       
@@ -225,7 +225,8 @@
 
       --search-bg: #ffffff;
       --search-border: rgba(0, 0, 0, 0.14);
-      --search-focus: #0071e3;
+      --accent-blue: #3d6bb0;
+      --search-focus: #3d6bb0;
       --pill-inactive-bg: #efeff4;
       --pill-inactive-text: #636366;
       --btn-primary-bg: #2f71e3;
@@ -4306,6 +4307,29 @@
       background-color: var(--btn-secondary-hover);
       color: var(--text-primary);
     }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid var(--btn-primary-bg);
+      outline-offset: 2px;
+    }
+    button:focus:not(:focus-visible),
+    a:focus:not(:focus-visible),
+    [role="button"]:focus:not(:focus-visible) {
+      outline: none;
+    }
+    @media (max-width: 900px) and (hover: none), (max-width: 900px) and (pointer: coarse) {
+      .card-mini-btn {
+        width: 38px;
+        height: 38px;
+      }
+      .detail-action-btn,
+      .sheet-sync-btn {
+        min-height: 40px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -4346,7 +4370,7 @@
 
         <!-- Search Icon Button -->
         <button class="apple-icon-circle-btn" id="search-toggle-btn" onclick="toggleSearchDrawer()" title="Search schedule" aria-label="Search schedule">
-          <span id="search-btn-icon">🔍</span>
+          <span id="search-btn-icon" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
         </button>
 
         <!-- Hidden elements for backward JS compatibility -->
@@ -5737,10 +5761,10 @@ function renderCard(item, targetBadge = '', isTarget = false, targetCardId = '')
         </a>
         <div class="card-icon-actions">
           <button class="card-mini-btn" onclick="event.stopPropagation(); exportSingleGameIcs('${escapeQuotes(item.sport)}', '${escapeQuotes(item.opp)}', '${item.date}', '${item.time}', '${escapeQuotes(item.venue)}', ${item.isHome})" title="Add game to Calendar (.ics)" aria-label="Add to Calendar">
-            <span aria-hidden="true">+</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
           </button>
           <button class="card-mini-btn" onclick="event.stopPropagation(); shareGame('${escapeQuotes(item.sport)}', '${escapeQuotes(item.opp)}', '${item.date}', '${item.time}', '${escapeQuotes(item.venue)}', ${item.isHome})" title="Share game details" aria-label="Share">
-            <span>↗</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           </button>
         </div>
       </div>
@@ -7950,5 +7974,12 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 </dialog>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
 </body>
 </html>

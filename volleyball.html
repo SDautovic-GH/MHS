@@ -75,7 +75,7 @@
       --crimson-soft: rgba(220, 38, 38, 0.14);
       accent-color: var(--crimson);
 
-      --accent-blue: #38bdf8;
+      --accent-blue: #4d7cc7;
       --accent-green: #30d158;
       --accent-red: #ff453a;
 
@@ -121,7 +121,7 @@
       --crimson-glow: rgba(185, 28, 28, 0.09);
       --crimson-soft: rgba(185, 28, 28, 0.08);
 
-      --accent-blue: #007aff;
+      --accent-blue: #3d6bb0;
       --accent-green: #248a3d;
       --accent-red: #d70015;
 
@@ -1059,13 +1059,16 @@
     }
     .pill-btn:hover { background: var(--btn-secondary-hover); color: var(--text-primary); }
     .pill-btn.active {
-      background: var(--btn-primary-bg);
-      color: #ffffff;
+      background: color-mix(in srgb, var(--btn-primary-bg) 20%, transparent);
+      color: #7ab0ff;
       font-weight: 600;
     }
+    html[data-theme="light"] .pill-btn.active {
+      background: color-mix(in srgb, var(--btn-primary-bg) 14%, transparent);
+      color: #1d56b8;
+    }
     .pill-btn.active:hover {
-      background: var(--btn-primary-hover);
-      color: #ffffff;
+      background: color-mix(in srgb, var(--btn-primary-bg) 28%, transparent);
     }
 
     /* Leaderboard Window Controls */
@@ -1818,7 +1821,7 @@
       <div class="topbar-actions">
         <button type="button" class="icon-pill-btn display-trigger-btn" id="display-settings-btn" onclick="openDisplaySettings()" aria-label="Settings" aria-haspopup="dialog" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <button type="button" class="icon-pill-btn" id="global-search-btn" aria-label="Search all players (2009–2026)">
-          <span aria-hidden="true">🔍</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span class="search-btn-label">Search</span>
         </button>
       </div>
@@ -3404,5 +3407,12 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 </dialog>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
