@@ -3450,13 +3450,13 @@
     }
     .score-card {
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      border: none;
       border-radius: 14px;
       padding: 1rem 1.15rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 0.72rem;
+      transition: background-color 0.15s ease;
       position: relative;
       overflow: hidden;
     }
@@ -3474,8 +3474,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      padding-bottom: 0.65rem;
-      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.15rem;
+      border-bottom: none;
+    }
+    .score-meta-line {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .score-meta-loc {
+      font-weight: 600;
+    }
+    .score-meta-loc.home {
+      color: var(--home-text);
+    }
+    .score-meta-loc.away {
+      color: var(--away-text);
     }
     .score-sport-info {
       display: flex;
@@ -3560,10 +3577,10 @@
       color: var(--text-primary);
     }
     .score-team-row.loser {
-      opacity: 0.55;
+      opacity: 0.78;
     }
     .score-team-row.loser .score-team-name {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-weight: 500;
     }
     .score-team-info {
@@ -3635,40 +3652,31 @@
       font-size: 1.25rem;
     }
     .score-team-row.loser .score-team-num {
-      color: var(--text-muted);
-      font-weight: 500;
+      color: var(--text-secondary);
+      font-weight: 600;
     }
     .score-card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 0.55rem;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 0.75rem;
+      padding-top: 0.15rem;
+      border-top: none;
+      font-size: 0.76rem;
       color: var(--text-muted);
       flex-wrap: wrap;
       gap: 0.35rem;
     }
     .score-footer-venue a {
-      color: var(--accent-blue);
+      color: var(--text-muted);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.25rem;
-      display: inline-flex;
-      align-items: center;
-      min-height: 30px;
-      padding: 0.35rem 0.78rem;
-      border-radius: 9999px;
-      background-color: var(--btn-secondary-bg);
-      color: var(--btn-secondary-fg);
-      border: none;
+      gap: 0.2rem;
       font-weight: 500;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease;
     }
     .score-footer-venue a:hover {
-      background-color: var(--btn-primary-bg);
-      color: #fff;
+      color: var(--btn-primary-bg);
       text-decoration: none;
     }
 
@@ -4415,8 +4423,8 @@
         <span class="cd-colon cd-secs-colon">:</span>
         <div class="cd-box cd-secs"><span class="cd-val" id="cd-secs">--</span><span class="cd-lbl">SEC</span></div>
       </div>
-      <button class="ticker-jump-btn" onclick="event.stopPropagation(); scrollToCurrentOrNextGame(true)" title="Jump to this game on schedule" aria-label="Jump to next game card">
-        <span>📍</span>
+      <button class="ticker-jump-btn" onclick="event.stopPropagation(); scrollToCurrentOrNextGame(true)" title="Jump to this game on schedule" aria-label="View game">
+        <span>View</span>
       </button>
     </div>
   </div>
@@ -7213,17 +7221,13 @@ function renderScoresView() {
     return `
       <article class="${cardClass}" data-date="${item.date}" onclick="openGameDetailModal('${escapeQuotes(item.sport)}', '${item.date}', '${escapeQuotes(item.opp)}')" role="button" tabindex="0" title="Tap to view game details & directions">
         <div class="score-card-header">
-          <div class="score-sport-info">
-            <span class="score-sport-icon">${sportInfo.icon}</span>
-            <span class="score-home-away-tag ${item.isHome ? 'home' : 'away'}">${item.isHome ? 'HOME' : 'AWAY'}</span>
-          </div>
+          <span class="score-meta-line">${dateFormatted} · <span class="score-meta-loc ${item.isHome ? 'home' : 'away'}">${item.isHome ? 'Home' : 'Away'}</span></span>
           ${statusBadgeHtml}
         </div>
 
         <div class="score-card-body">
           <div class="score-team-row ${mhsRowWinner ? 'winner' : (mhsRowLoser ? 'loser' : '')}">
             <div class="score-team-info">
-              <span class="score-team-badge">MHS</span>
               <span class="score-team-name">Melrose High</span>
             </div>
             <div class="score-num-wrap">
@@ -7233,7 +7237,6 @@ function renderScoresView() {
           </div>
           <div class="score-team-row ${oppRowWinner ? 'winner' : (oppRowLoser ? 'loser' : '')}">
             <div class="score-team-info">
-              <span class="score-opp-badge">OPP</span>
               <span class="score-team-name">${item.opp}</span>
             </div>
             <div class="score-num-wrap">
@@ -7244,8 +7247,7 @@ function renderScoresView() {
         </div>
 
         <div class="score-card-footer">
-          <span class="score-footer-date">📅 ${dateFormatted}</span>
-          <span class="score-footer-venue"><a href="${mapUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📍 ${item.venue} ↗</a></span>
+          <span class="score-footer-venue"><a href="${mapUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${item.venue} ↗</a></span>
         </div>
       </article>
     `;
