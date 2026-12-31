@@ -94,10 +94,10 @@
     :root {
       color-scheme: dark light;
 
-      /* Dark Theme (Default - Pure Neutral Canvas with MHS Sport Accents) */
+      /* Dark Theme (Default - Deep Canvas with Crisp Apple Surface Separation) */
       --bg-canvas: #0a0a0a;
-      --bg-surface: #0d0d0d;
-      --bg-surface-elevated: #131313;
+      --bg-surface: #141416;
+      --bg-surface-elevated: #1c1c1e;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
       --hairline-header: #191919;
@@ -240,8 +240,8 @@
     :root[data-theme="dark"] {
       color-scheme: dark;
       --bg-canvas: #0a0a0a;
-      --bg-surface: #0d0d0d;
-      --bg-surface-elevated: #131313;
+      --bg-surface: #141416;
+      --bg-surface-elevated: #1c1c1e;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-highlight: rgba(255, 255, 255, 0.16);
       --hairline-header: #191919;
@@ -2219,7 +2219,7 @@
 
     .card {
       background: var(--bg-surface);
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.055);
       border-radius: 16px;
       padding: 1.15rem 1.25rem;
       display: flex;
@@ -2230,9 +2230,10 @@
     }
     :root[data-theme="light"] .card {
       background: var(--bg-surface);
+      border-color: rgba(0, 0, 0, 0.06);
     }
     .card:hover {
-      background-color: #131313;
+      background-color: var(--bg-surface-elevated);
     }
     :root[data-theme="light"] .card:hover {
       background-color: #f8f8fa;
@@ -3329,12 +3330,10 @@
       margin-top: 1rem;
     }
     .scores-sport-group-card {
-      background-color: var(--bg-surface);
+      background-color: transparent;
       border: none;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 0;
+      overflow: visible;
     }
     .scores-sport-group-header {
       display: flex;
@@ -3342,9 +3341,9 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.75rem;
-      padding: 0.95rem 1.25rem;
-      background-color: var(--bg-surface-elevated);
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.15rem 0.85rem;
+      background-color: transparent;
+      border-bottom: none;
     }
     .scores-sport-group-title-wrap {
       display: flex;
@@ -3407,7 +3406,7 @@
       padding: 1.15rem;
     }
     .scores-sport-grid .score-card {
-      background-color: var(--bg-surface-elevated);
+      background-color: var(--bg-surface);
     }
     @media (max-width: 640px) {
       .scores-sport-group-card {
@@ -3438,8 +3437,8 @@
     }
     .score-card {
       background-color: var(--bg-surface);
-      border: none;
-      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: 16px;
       padding: 1rem 1.15rem;
       display: flex;
       flex-direction: column;
@@ -3449,7 +3448,10 @@
       overflow: hidden;
     }
     .score-card:hover {
-      background-color: #131313;
+      background-color: var(--bg-surface-elevated);
+    }
+    :root[data-theme="light"] .score-card {
+      border-color: rgba(0, 0, 0, 0.06);
     }
     :root[data-theme="light"] .score-card:hover {
       background-color: #f8f8fa;
