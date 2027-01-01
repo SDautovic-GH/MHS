@@ -42,6 +42,7 @@ def main():
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {admin_token}",
+            "User-Agent": "MHS-Sports-Push-Trigger/1.0",
         },
     )
 
