@@ -84,6 +84,83 @@ async function createVapidJwt(audience, subject, publicKeyB64, privateKeyB64) {
   return `${signingInput}.${base64UrlEncode(sig)}`;
 }
 
+function concatBytes(...arrays) {
+  const total = arrays.reduce((sum, a) => sum + a.byteLength, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) {
+    out.set(a instanceof Uint8Array ? a : new Uint8Array(a), offset);
+    offset += a.byteLength;
+  }
+  return out;
+}
+
+async function hkdfDerive(ikm, salt, info, lengthBits) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'HKDF', hash: 'SHA-256', salt, info },
+    key,
+    lengthBits
+  );
+  return new Uint8Array(bits);
+}
+
+// RFC 8291 (aes128gcm) Web Push payload encryption using pure Web Crypto.
+async function encryptPushPayload(subscription, payloadObj) {
+  const encoder = new TextEncoder();
+  const uaPublicBytes = base64UrlDecode(subscription.keys.p256dh);
+  const authSecret = base64UrlDecode(subscription.keys.auth);
+  if (uaPublicBytes.length !== 65 || uaPublicBytes[0] !== 0x04) {
+    throw new Error('Invalid subscription p256dh key');
+  }
+
+  const asKeyPair = await crypto.subtle.generateKey(
+    { name: 'ECDH', namedCurve: 'P-256' },
+    true,
+    ['deriveBits']
+  );
+  const asPublicBytes = new Uint8Array(await crypto.subtle.exportKey('raw', asKeyPair.publicKey));
+  const uaPublicKey = await crypto.subtle.importKey(
+    'raw',
+    uaPublicBytes,
+    { name: 'ECDH', namedCurve: 'P-256' },
+    false,
+    []
+  );
+
+  const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: 'ECDH', public: uaPublicKey },
+    asKeyPair.privateKey,
+    256
+  ));
+
+  const keyInfo = concatBytes(encoder.encode('WebPush: info\0'), uaPublicBytes, asPublicBytes);
+  const ikm = await hkdfDerive(ecdhSecret, authSecret, keyInfo, 256);
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdfDerive(ikm, salt, encoder.encode('Content-Encoding: aes128gcm\0'), 128);
+  const nonce = await hkdfDerive(ikm, salt, encoder.encode('Content-Encoding: nonce\0'), 96);
+
+  // RFC 8188 single final record: plaintext followed by delimiter byte 0x02.
+  const plaintext = encoder.encode(JSON.stringify(payloadObj));
+  const padded = concatBytes(plaintext, new Uint8Array([0x02]));
+
+  const aesKey = await crypto.subtle.importKey('raw', cek, { name: 'AES-GCM' }, false, ['encrypt']);
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: nonce },
+    aesKey,
+    padded
+  ));
+
+  const header = new Uint8Array(16 + 4 + 1 + asPublicBytes.byteLength);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, 4096, false);
+  header[20] = asPublicBytes.byteLength;
+  header.set(asPublicBytes, 21);
+
+  return concatBytes(header, ciphertext);
+}
+
 async function sendEmptyTickle(subscription, env) {
   const endpointUrl = new URL(subscription.endpoint);
   const audience = `${endpointUrl.protocol}//${endpointUrl.host}`;
@@ -100,6 +177,41 @@ async function sendEmptyTickle(subscription, env) {
       'Authorization': `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`,
       'Content-Length': '0'
     }
+  });
+}
+
+async function sendPushNotification(subscription, payload, env) {
+  const hasKeys = subscription && subscription.keys && subscription.keys.p256dh && subscription.keys.auth;
+  const hasContent = payload && (payload.title || payload.body || payload.url);
+  if (!hasKeys || !hasContent) {
+    return sendEmptyTickle(subscription, env);
+  }
+
+  const endpointUrl = new URL(subscription.endpoint);
+  const audience = `${endpointUrl.protocol}//${endpointUrl.host}`;
+  const jwt = await createVapidJwt(
+    audience,
+    env.VAPID_SUBJECT || 'mailto:admin@mhs.dautovic.com',
+    env.VAPID_PUBLIC_KEY,
+    env.VAPID_PRIVATE_KEY
+  );
+  const body = await encryptPushPayload(subscription, {
+    title: payload.title || 'MHS Sports',
+    body: payload.body || 'New scores or schedule updates are live.',
+    url: payload.url || './',
+    tag: payload.tag || (payload.sport ? `mhs-${payload.sport}` : 'mhs-sports-update')
+  });
+
+  return fetch(subscription.endpoint, {
+    method: 'POST',
+    headers: {
+      'TTL': '86400',
+      'Authorization': `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`,
+      'Content-Encoding': 'aes128gcm',
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': String(body.byteLength)
+    },
+    body
   });
 }
 
@@ -181,31 +293,35 @@ export default {
         return jsonResponse({ error: 'Invalid JSON body' }, 400, cors);
       }
 
-      const listed = await env.SUBSCRIPTIONS.list({ prefix: 'sub:' });
       let sent = 0;
       let pruned = 0;
       let failed = 0;
+      let cursor;
 
-      for (const entry of listed.keys) {
-        const raw = await env.SUBSCRIPTIONS.get(entry.name);
-        if (!raw) continue;
-        const record = JSON.parse(raw);
-        if (!matchesSports(record.sports, payload.sport)) continue;
+      do {
+        const listed = await env.SUBSCRIPTIONS.list({ prefix: 'sub:', cursor });
+        for (const entry of listed.keys) {
+          const raw = await env.SUBSCRIPTIONS.get(entry.name);
+          if (!raw) continue;
+          const record = JSON.parse(raw);
+          if (!matchesSports(record.sports, payload.sport)) continue;
 
-        try {
-          const res = await sendEmptyTickle(record.subscription, env);
-          if (res.status === 404 || res.status === 410) {
-            await env.SUBSCRIPTIONS.delete(entry.name);
-            pruned++;
-          } else if (res.ok) {
-            sent++;
-          } else {
+          try {
+            const res = await sendPushNotification(record.subscription, payload, env);
+            if (res.status === 404 || res.status === 410) {
+              await env.SUBSCRIPTIONS.delete(entry.name);
+              pruned++;
+            } else if (res.ok) {
+              sent++;
+            } else {
+              failed++;
+            }
+          } catch {
             failed++;
           }
-        } catch {
-          failed++;
         }
-      }
+        cursor = listed.list_complete ? undefined : listed.cursor;
+      } while (cursor);
 
       return jsonResponse({ ok: true, sent, pruned, failed }, 200, cors);
     }

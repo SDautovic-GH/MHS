@@ -12,7 +12,7 @@
 
 ## 1. Immediate Next Steps / Active Sprint
 
-- [ ] **Deploy Web Push Worker (credentials required):** `worker/push-worker.js`, `worker/wrangler.toml`, `worker/README.md`, and `send_push.py` are scaffolded; remaining manual steps are creating the KV namespace, generating/setting VAPID secrets via `wrangler`, deploying, and pasting the public key + endpoint into `PUSH_CONFIG` in `index.html`.
+- *(No open tasks right now)*
 
 ---
 
@@ -24,6 +24,7 @@
 
 ## 3. Completed Milestones
 
+- [x] **Web Push Deployment, Encrypted Payloads & CI Trigger (`worker/`, `index.html`, `update-scores.yml`):** Created Cloudflare KV namespace `SUBSCRIPTIONS`, generated/uploaded VAPID secrets & `PUSH_ADMIN_TOKEN`, deployed `mhs-sports-push` (`https://mhs-sports-push.sdfyix.workers.dev`), upgraded Worker with RFC 8291 (`aes128gcm`) encrypted payloads + KV cursor pagination, wired `PUSH_CONFIG` & `syncPushSubscriptionSports()` in `index.html`, connected `send_push.py` in `update-scores.yml`, and configured GitHub Actions secrets (`PUSH_WORKER_URL`, `PUSH_ADMIN_TOKEN`). *(Completed: 2026-12-31)*
 - [x] **Web Push Worker & Trigger Scaffolding (`worker/`, `send_push.py`):** Added zero-dependency Cloudflare Worker (`worker/push-worker.js` using KV + Web Crypto ES256 VAPID signing, `My Teams` sport filtering, and automatic `404`/`410` endpoint pruning), `worker/wrangler.toml`, `worker/README.md`, and zero-dependency `send_push.py` CI trigger helper. *(Completed: 2026-12-31)*
 - [x] **Lazy-Loaded Season Archives & Web Push Client Scaffolding (`build_index.py`, `sw.js`, `index.html`):** Updated `build_index.py` to embed only the active season (`2026`) in `SEASONS_DATA` and emit `SEASON_MANIFEST`, shrinking `index.html` from ~417 KB to ~348 KB while lazy-loading archived seasons (`seasons/<YEAR>.json`) on demand (cached by `sw.js`). Upgraded `sw.js` to `mhs-sports-v2` with `push` and `notificationclick` handlers and added the Settings **Alerts / Game-Day Notifications** row wired to `PUSH_CONFIG`. *(Completed: 2026-12-31)*
 - [x] **Design System Alignment, Offline SW & A11y Pass (`sw.js`, `index.html`, `volleyball.html`):** Added offline-first `sw.js` (network-first JSON, stale-while-revalidate shell) registered in both apps; aligned flat borderless pill buttons (`--btn-primary-bg: #2f71e3`, `--btn-secondary-*`), unified calm `--accent-blue` (`#4d7cc7` dark / `#3d6bb0` light), removed all hover jump transforms, softened stacked filter pills, un-boxed desktop Scores container, deepened dark surface separation (`#141416` / `#1c1c1e` on `#0a0a0a`), replaced search/calendar/share emojis with crisp monochrome inline SVGs, and added `:focus-visible` rings + phone touch-target sizing. *(Completed: 2026-12-31)*

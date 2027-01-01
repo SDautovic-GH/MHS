@@ -8131,6 +8131,7 @@ function toggleFavoriteSport(sportKey) {
     if (typeof renderMySportsRibbons === 'function') renderMySportsRibbons();
     if (typeof renderScoresView === 'function') renderScoresView();
   }
+  if (typeof syncPushSubscriptionSports === 'function') syncPushSubscriptionSports(next);
 }
 
 function setDefaultStartTab(tab) {
@@ -8417,8 +8418,8 @@ document.addEventListener('DOMContentLoaded', () => {
 </dialog>
 <script>
 const PUSH_CONFIG = {
-  vapidPublicKey: '',
-  subscribeEndpoint: ''
+  vapidPublicKey: 'BM_FLpZvD57KqL0rKlr5KUmUScmx2b-nF_qUE7K25JEUer1X--JuQKJijflLXhEEO2ZpvpK54BBaOhTnRMZSWo8',
+  subscribeEndpoint: 'https://mhs-sports-push.sdfyix.workers.dev/subscribe'
 };
 
 function urlBase64ToUint8Array(base64String) {
@@ -8483,6 +8484,21 @@ async function togglePushNotifications() {
     });
   }
   syncPushUI();
+}
+
+async function syncPushSubscriptionSports(sports) {
+  if (!PUSH_CONFIG.vapidPublicKey || !PUSH_CONFIG.subscribeEndpoint) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await fetch(PUSH_CONFIG.subscribeEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: sub.toJSON(), sports: Array.isArray(sports) ? sports : [] })
+    });
+  } catch (e) {}
 }
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

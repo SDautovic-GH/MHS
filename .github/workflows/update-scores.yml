@@ -28,13 +28,25 @@ jobs:
           python update_data.py
 
       - name: Commit and Push Changes
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add scores.json standings.json players.json schedule.json index.html seasons/ volleyball_stats.json volleyball.html
           if git diff --staged --quiet; then
             echo "No changes in scores, standings, player stats, or schedule locations."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Auto-update scores, standings, player stats & schedule locations from MaxPreps"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Send Web Push Notification
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          PUSH_WORKER_URL: ${{ secrets.PUSH_WORKER_URL }}
+          PUSH_ADMIN_TOKEN: ${{ secrets.PUSH_ADMIN_TOKEN }}
+        run: |
+          python send_push.py --sport all --title "MHS Sports Update" --body "New scores, standings, or schedule updates are live." --url "./"
+
