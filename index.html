@@ -708,6 +708,14 @@
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
+    .zoom-slider {
+      width: 112px;
+      height: 4px;
+      accent-color: var(--btn-primary-bg);
+      cursor: pointer;
+      flex-shrink: 1;
+      min-width: 72px;
+    }
     .text-scale-seg {
       display: inline-flex;
       align-items: center;
@@ -8143,6 +8151,8 @@ function applyDisplaySettings(zoomPct, textMode) {
   }
   const readout = document.getElementById('zoom-readout');
   if (readout) readout.textContent = clamped + '%';
+  const slider = document.getElementById('zoom-slider');
+  if (slider) slider.value = String(clamped);
   const minus = document.getElementById('zoom-minus-btn');
   if (minus) minus.disabled = clamped <= 100;
   const plus = document.getElementById('zoom-plus-btn');
@@ -8277,7 +8287,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="settings-nav-meta"><span class="settings-nav-chevron" aria-hidden="true">›</span></span>
         </button>
       </div>
-      <div class="settings-version-stamp" style="font-variant-numeric:tabular-nums;">MHS Sports &bull; v1.2026.12.31.2</div>
+      <div class="settings-version-stamp" style="font-variant-numeric:tabular-nums;">MHS Sports &bull; v1.2026.12.31.3</div>
     </nav>
     <div class="display-dialog-body">
       <section class="settings-section active" id="settings-sec-display">
@@ -8303,8 +8313,9 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="zoom-stepper">
               <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
-              <span class="zoom-readout" id="zoom-readout">100%</span>
+              <input type="range" class="zoom-slider" id="zoom-slider" min="100" max="160" step="5" value="100" oninput="setAppZoom(Number(this.value))" aria-label="App zoom slider">
               <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+              <span class="zoom-readout" id="zoom-readout">100%</span>
             </div>
           </div>
           <div class="settings-row">
@@ -8390,7 +8401,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="settings-row-label">Version</span>
               <span class="settings-row-hint">Format: version.year.month.day.number</span>
             </div>
-            <span class="settings-row-hint" style="font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;">1.2026.12.31.2</span>
+            <span class="settings-row-hint" style="font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums;white-space:nowrap;">1.2026.12.31.3</span>
           </div>
           <div class="settings-row">
             <div class="settings-row-info">

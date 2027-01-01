@@ -333,6 +333,14 @@
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
+    .zoom-slider {
+      width: 112px;
+      height: 4px;
+      accent-color: var(--btn-primary-bg);
+      cursor: pointer;
+      flex-shrink: 1;
+      min-width: 72px;
+    }
     .text-scale-seg {
       display: inline-flex;
       align-items: center;
@@ -3316,6 +3324,8 @@ function applyDisplaySettings(zoomPct, textMode) {
   }
   const readout = document.getElementById('zoom-readout');
   if (readout) readout.textContent = clamped + '%';
+  const slider = document.getElementById('zoom-slider');
+  if (slider) slider.value = String(clamped);
   const minus = document.getElementById('zoom-minus-btn');
   if (minus) minus.disabled = clamped <= 100;
   const plus = document.getElementById('zoom-plus-btn');
@@ -3390,8 +3400,9 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="zoom-stepper">
           <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
-          <span class="zoom-readout" id="zoom-readout">100%</span>
+          <input type="range" class="zoom-slider" id="zoom-slider" min="100" max="160" step="5" value="100" oninput="setAppZoom(Number(this.value))" aria-label="App zoom slider">
           <button type="button" class="settings-pill-btn" id="zoom-plus-btn" onclick="adjustAppZoom(5)" aria-label="Increase app zoom">+</button>
+          <span class="zoom-readout" id="zoom-readout">100%</span>
         </div>
       </div>
       <div class="settings-row">
@@ -3405,7 +3416,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
     </div>
-    <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;">MHS Volleyball &bull; v1.2026.12.31.2</div>
+    <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;">MHS Volleyball &bull; v1.2026.12.31.3</div>
   </div>
 </dialog>
 <script>
