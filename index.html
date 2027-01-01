@@ -4346,11 +4346,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       min-height: 34px;
-      padding: 0.52rem 0.8rem;
-      font-size: 0.825rem;
+      padding: 0.48rem 0.65rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
       color: var(--text-muted);
       background: transparent;
       border: none;
@@ -4502,6 +4504,8 @@
     }
     .detail-info-icon {
       font-size: 1.2rem;
+      line-height: 1;
+      flex-shrink: 0;
     }
     .detail-info-titles {
       display: flex;
@@ -4522,21 +4526,23 @@
     }
     .detail-actions-row {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      align-items: stretch;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .detail-action-btn {
-      flex: 1;
-      min-width: 140px;
-      min-height: 34px;
+      flex: 1 1 auto;
+      min-height: 40px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      padding: 0.65rem 1.25rem;
+      gap: 0.4rem;
+      padding: 0.55rem 0.9rem;
       font-size: 0.85rem;
       font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
       border-radius: 9999px;
       text-decoration: none;
       cursor: pointer;
