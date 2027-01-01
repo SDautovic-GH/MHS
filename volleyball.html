@@ -32,7 +32,7 @@
       }
       try {
         var z = parseInt(localStorage.getItem('mhs_app_zoom'), 10);
-        if (!isNaN(z) && z >= 100 && z <= 150) {
+        if (!isNaN(z) && z >= 100 && z <= 160) {
           document.documentElement.style.setProperty('--app-zoom', String(z / 100));
         }
         var ts = localStorage.getItem('mhs_text_scale');
@@ -3274,14 +3274,14 @@ async function refreshLiveStats() {
 
 renderAll();
 refreshLiveStats();
-// Display Settings (App Zoom 100-150% + Text Size: Default / Large)
+// Display Settings (App Zoom 100-160% + Text Size: Default / Large)
 const DISPLAY_ZOOM_KEY = 'mhs_app_zoom';
 const DISPLAY_TEXT_KEY = 'mhs_text_scale';
 const TEXT_SCALE_LARGE = 1.1176;
 
 function getAppZoom() {
   const raw = parseInt(SafeStorage.getItem(DISPLAY_ZOOM_KEY), 10);
-  if (!isNaN(raw) && raw >= 100 && raw <= 150) return raw;
+  if (!isNaN(raw) && raw >= 100 && raw <= 160) return raw;
   return 100;
 }
 
@@ -3305,7 +3305,7 @@ function setThemeMode(mode) {
 }
 
 function applyDisplaySettings(zoomPct, textMode) {
-  const clamped = Math.max(100, Math.min(150, Math.round(zoomPct / 5) * 5));
+  const clamped = Math.max(100, Math.min(160, Math.round(zoomPct / 5) * 5));
   document.documentElement.style.setProperty('--app-zoom', String(clamped / 100));
   if (textMode === 'large') {
     document.documentElement.style.setProperty('--text-scale', String(TEXT_SCALE_LARGE));
@@ -3319,7 +3319,7 @@ function applyDisplaySettings(zoomPct, textMode) {
   const minus = document.getElementById('zoom-minus-btn');
   if (minus) minus.disabled = clamped <= 100;
   const plus = document.getElementById('zoom-plus-btn');
-  if (plus) plus.disabled = clamped >= 150;
+  if (plus) plus.disabled = clamped >= 160;
   const btnDef = document.getElementById('text-scale-default');
   const btnLrg = document.getElementById('text-scale-large');
   if (btnDef) btnDef.setAttribute('aria-pressed', textMode === 'large' ? 'false' : 'true');
@@ -3328,7 +3328,7 @@ function applyDisplaySettings(zoomPct, textMode) {
 }
 
 function setAppZoom(zoomPct) {
-  const clamped = Math.max(100, Math.min(150, Math.round(zoomPct / 5) * 5));
+  const clamped = Math.max(100, Math.min(160, Math.round(zoomPct / 5) * 5));
   SafeStorage.setItem(DISPLAY_ZOOM_KEY, String(clamped));
   applyDisplaySettings(clamped, getTextScaleMode());
 }
@@ -3386,7 +3386,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="settings-row">
         <div class="settings-row-info">
           <span class="settings-row-label">App Zoom</span>
-          <span class="settings-row-hint">Full interface (100%–150%)</span>
+          <span class="settings-row-hint">Full interface (100%–160%)</span>
         </div>
         <div class="zoom-stepper">
           <button type="button" class="settings-pill-btn" id="zoom-minus-btn" onclick="adjustAppZoom(-5)" aria-label="Decrease app zoom">−</button>
@@ -3405,7 +3405,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
     </div>
-    <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;">MHS Volleyball &bull; v1.2026.12.31.1</div>
+    <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;">MHS Volleyball &bull; v1.2026.12.31.2</div>
   </div>
 </dialog>
 <script>
