@@ -2006,9 +2006,6 @@
     .ticker-jump-btn:hover {
       background-color: var(--btn-primary-hover);
     }
-    .jump-btn-icon {
-      display: none;
-    }
 
     /* Streamlined, De-cluttered Card Footer & Quick Actions */
     .card-footer-row {
@@ -2980,22 +2977,17 @@
       .cd-colon {
         font-size: 0.75rem;
       }
-      .jump-btn-text {
-        display: none;
-      }
-      .jump-btn-icon {
-        display: inline;
-      }
       .ticker-jump-btn {
-        width: 34px;
-        height: 34px;
-        min-width: 34px;
-        padding: 0;
+        width: auto;
+        height: auto;
+        min-height: 34px;
+        padding: 0.4rem 0.9rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border-radius: 9999px;
-        font-size: 0.9rem;
+        font-size: 0.82rem;
+        flex-shrink: 0;
       }
 
       /* Apple-Style Schedule Scope Toggle */
