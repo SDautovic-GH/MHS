@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mhs-sports-v3';
+const CACHE_NAME = 'mhs-sports-v4';
 const SHELL_ASSETS = [
   './',
   './volleyball',
